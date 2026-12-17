@@ -116,17 +116,55 @@
   };
   const user = { id: uid };
 
+  /* ---------- affichage des erreurs serveur ---------- */
+  let lastDiag = "";
+  function showDiag(msg) {
+    msg = String(msg || "").slice(0, 400);
+    if (!msg || msg === lastDiag) return;
+    lastDiag = msg;
+    let bar = document.getElementById("diagBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "diagBar";
+      bar.setAttribute("role", "alert");
+      bar.style.cssText = "position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:6000;background:#b23a2e;color:#fff;font:13px/1.4 system-ui,sans-serif;padding:12px 14px;border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.25);word-break:break-word";
+      bar.addEventListener("click", () => { bar.remove(); lastDiag = ""; });
+      document.body.appendChild(bar);
+    }
+    bar.textContent = "Problème serveur (touchez pour fermer) : " + msg;
+    clearTimeout(showDiag.t);
+    showDiag.t = setTimeout(() => { bar.remove(); lastDiag = ""; }, 20000);
+  }
+  async function errText(error) {
+    try {
+      const res = error && error.context;
+      if (res && typeof res.json === "function") { const j = await res.clone().json(); if (j && j.error) return j.error; }
+      if (res && typeof res.text === "function") { const t = await res.text(); if (t) return t.slice(0, 300); }
+    } catch (_) {}
+    const m = (error && error.message) || "erreur inconnue";
+    return /Failed to send|fetch/i.test(m) ? "fonction introuvable ou injoignable (vérifiez son nom exact dans Edge Functions)" : m;
+  }
+  window.showDiag = showDiag;
+
   /* ---------- analyses (Gemini, via la fonction "analyse") ---------- */
   async function callAnalyse(input, opts) {
     await sessionP;
     const prompt = typeof input === "string" ? input : (input.at(-1) || {}).content || "";
-    const { data, error } = await sb.functions.invoke("analyse", {
+    const call = sb.functions.invoke("analyse", {
       body: { prompt, search: !!opts.webSearch, quick: opts.modelTier === "quick" }
     });
+    const timeout = new Promise(res => setTimeout(() => res({ data: null, error: { message: "__timeout" } }), 120000));
+    const { data, error } = await Promise.race([call, timeout]);
+    if (error && error.message === "__timeout") {
+      showDiag("analyse : aucune réponse du serveur après 2 minutes (voir Edge Functions > analyse > Logs)");
+      const e = new Error("délai dépassé"); e.code = "error"; throw e;
+    }
     if (opts.signal && opts.signal.aborted) throw new DOMException("aborted", "AbortError");
     if (error) {
       let status = error.context && error.context.status;
-      const e = new Error(error.message || "erreur");
+      const detail = await errText(error);
+      showDiag("analyse : " + detail);
+      const e = new Error(detail || error.message || "erreur");
       e.code = status === 429 ? "rate_limited" : status === 401 ? "not_granted" : "error";
       throw e;
     }
@@ -156,8 +194,11 @@
   /* ---------- photos (fonction "photo") ---------- */
   window.findPhoto = async b => {
     await sessionP;
-    const { data, error } = await sb.functions.invoke("photo", { body: b });
-    if (error) throw error;
+    const { data, error } = await Promise.race([
+      sb.functions.invoke("photo", { body: b }),
+      new Promise(res => setTimeout(() => res({ data: null, error: { message: "aucune réponse du serveur après 2 minutes" } }), 120000))
+    ]);
+    if (error) { const d = await errText(error); showDiag("photo : " + d); throw new Error(d); }
     return data && data.url ? data.url : null;
   };
 
