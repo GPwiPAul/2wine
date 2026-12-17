@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2Wine">
+<meta name="theme-color" content="#f6f1ea" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<title>2Wine</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-512.png"><link rel="icon" href="icon-512.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--tile:light-dark(#f5f5f7,#1c1c1e);--tile2:light-dark(#fff,#2c2c2e);--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#98989d);--hair:light-dark(#d2d2d7,#3a3a3c);--line:light-dark(#e8e8ed,#2c2c2e);--blue:light-dark(#0071e3,#2997ff);--glass:var(--tile);--gline:transparent;--card:var(--tile);--wine:#8e1b34;--wine2:#8e1b34;--soft:light-dark(#e8e8ed,#2c2c2e);--gold:var(--blue);--up:light-dark(#00873c,#30d158);--down:light-dark(#d70015,#ff453a);--warm:light-dark(#b64400,#ff9f0a);--shadow:none}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;letter-spacing:-.022em;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.015em;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.glass{background:var(--tile)}
+.btn{background:var(--blue);color:#fff;border-radius:980px;padding:10px 22px;font-size:17px;font-weight:400}
+.btn.ghost{background:transparent;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:calc(env(safe-area-inset-top) + 22px) 0 6px}
+header h1{font-size:clamp(34px,9vw,42px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.plus{width:48px;height:48px;border-radius:50%;font-size:28px;font-weight:300;line-height:1;padding:0;flex:none}
+.status{font-size:13px;color:var(--mut);margin-top:2px;min-height:20px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.kpi{border-radius:22px;padding:16px 18px}
+.kpi b{display:block;font-size:clamp(22px,5.5vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.gain b{color:var(--up)}.kpi.gain.neg b{color:var(--down)}
+#refreshAll{margin-top:16px;display:none;width:100%}
+.seg{display:flex;padding:4px;margin:14px 0 12px;border-radius:14px;background:var(--soft)}
+.seg button{flex:1;min-height:36px;padding:6px 8px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--wine2),var(--wine));color:#fff;box-shadow:0 4px 12px rgba(160,23,63,.3)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border-bottom:0}
+.tabbar button{flex:1;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mut);min-height:52px;padding:4px 0}
+.tabbar svg{width:26px;height:26px;fill:currentColor}
+.tabbar button[aria-pressed=true]{color:var(--wine)}
+:root[data-theme=dark] .tabbar button[aria-pressed=true]{color:var(--wine2)}
+.top-stats{margin-top:20px}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div class="brand"><svg viewBox="0 0 40 48" aria-hidden="true"><defs><radialGradient id="gr" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#8a2a3c"/><stop offset="1" stop-color="#5e1626"/></radialGradient><linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7dfa9"/><stop offset="1" stop-color="#5f9c63"/></linearGradient></defs><path d="M20 9c0-4 2-7 5-8" stroke="#7b5a3a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M21 8c4-6 13-6 16-2-5 3-11 4-16 2z" fill="url(#lf)"/><g fill="url(#gr)"><circle cx="11" cy="15" r="5.5"/><circle cx="21" cy="14" r="5.5"/><circle cx="31" cy="15" r="5.5"/><circle cx="16" cy="24" r="5.5"/><circle cx="26" cy="24" r="5.5"/><circle cx="11" cy="33" r="0"/><circle cx="21" cy="33" r="5.5"/><circle cx="14" cy="33" r="0"/><circle cx="21" cy="42" r="5"/></g><g fill="#fff" opacity="0"><circle cx="9" cy="13" r="1.4"/><circle cx="19" cy="12" r="1.4"/><circle cx="29" cy="13" r="1.4"/><circle cx="14" cy="22" r="1.4"/><circle cx="24" cy="22" r="1.4"/><circle cx="19" cy="31" r="1.4"/><circle cx="19" cy="40" r="1.2"/></g></svg><span>2Wine</span></div>
+   <div class="hright">
+   <button class="btn plus" id="fab" aria-label="Ajouter une bouteille">Ajouter</button>
+    <button class="filt" id="filtBtn" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>Filtrer<i id="filtDot" hidden></i></button>
+   </div>
+  </div>
+  <div class="status" id="status">Chargement…</div>
+ </div>
+</header>
+
+<nav class="tabbar glass" aria-label="Sections">
+ <button data-tab="vins" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 2h2v4c1.7 1 2.5 2.4 2.5 4.3V21a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V10.3C6.5 8.4 7.3 7 9 6zM16 4h2v3.4c1.3.8 2 2 2 3.6V21a1 1 0 0 1-1 1h-3.2c.1-.3.2-.6.2-1V10.3c0-1.3-.4-2.4-1-3.3z"/></svg>Mes vins</button>
+ <button data-tab="carte" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Carte</button>
+ <button data-tab="stats" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 13h4v8H4zm6-6h4v14h-4zm6 3h4v11h-4z"/></svg>Valeur</button>
+</nav>
+
+<main class="wrap">
+<section id="vStats" style="display:none">
+  <div class="kpis top-stats">
+   <div class="kpi glass"><b id="kBt">0</b><span>bouteilles</span></div>
+   <div class="kpi glass"><b id="kAch">—</b><span>prix d'achat</span></div>
+   <div class="kpi glass"><b id="kVal">—</b><span id="kValL">valeur estimée</span></div>
+   <div class="kpi gain glass" id="kGainBox"><b id="kGain">—</b><span id="kGainLbl">plus-value</span></div>
+  </div>
+  <button id="refreshAll" class="btn"></button>
+  <div id="topList"></div>
+  <button class="btn ghost" id="exportBtn" style="margin-top:28px;width:100%">Exporter ma cave</button>
+</section>
+
+<style>
+#moveBar{display:none;background:linear-gradient(180deg,#5cc6ff,#2aa7e8);color:#fff;border-radius:16px;padding:8px 8px 8px 16px;margin:0 0 12px;align-items:center;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}
+#moveBar .btn{background:rgba(255,255,255,.25);color:#fff}
+.rack{border-radius:28px;padding:18px}
+.grid{display:grid;gap:10px}
+.cell{aspect-ratio:1;border-radius:50%;background:var(--soft);box-shadow:inset 0 1px 3px light-dark(rgba(15,34,51,.12),rgba(0,0,0,.4));display:grid;place-items:center;min-height:0;padding:0;position:relative;transition:transform .15s}
+.cell:active{transform:scale(.92)}
+.cell.on{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.75),rgba(255,255,255,0) 45%),radial-gradient(circle at 50% 120%,rgba(255,255,255,.35),transparent 55%),var(--c);box-shadow:0 4px 10px color-mix(in srgb,var(--c) 45%,transparent),inset 0 -3px 6px rgba(0,0,0,.18)}
+.cell small{font-size:clamp(10px,2.6vw,13px);font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.cell.light small{color:#4a3a14;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.cell.sel{outline:3px solid var(--gold);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin:14px 4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:0;margin-right:6px}
+.cfg{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:8px 4px 0}
+.cfg input{width:64px;padding:8px 10px;border-radius:12px;border:0;background:var(--soft);font-size:16px}
+.hors{margin-top:10px;font-size:14px;color:var(--mut)}
+</style>
+<section id="vCarte" style="display:none">
+ <div class="mapwrap"><div id="map" role="application" aria-label="Carte de vos vins"></div><div id="mapMsg" class="mapmsg"></div></div>
+ <div class="mapleg" id="mapLeg"></div>
+</section>
+
+<style>
+.tools{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.tools input,.tools select{padding:10px 14px;border-radius:12px;border:0;background:var(--soft);font-size:16px;flex:1 1 180px;-webkit-appearance:none;appearance:none}
+.wc{display:block;width:100%;text-align:left;margin:54px 0 18px;padding:0;min-height:0;position:relative}
+.wc .bd{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--gline);box-shadow:var(--shadow);position:relative;z-index:1}
+.tile{position:relative;border-radius:23px 0 0 23px;background:linear-gradient(165deg,var(--c) 0%,color-mix(in srgb,var(--c) 35%,#fff) 100%);min-height:176px}
+.tile .yr,.tile .qx{position:absolute;top:12px;font-weight:700;font-size:20px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3);z-index:2}
+.tile .yr{left:14px}.tile .qx{right:12px;font-size:17px}
+.tile.light .yr,.tile.light .qx{color:#4a3a14;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.tile .bimg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);height:calc(100% + 30px);max-width:86%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.28));z-index:1}
+.tile img.bimg{border-radius:14px;height:calc(100% + 24px);max-width:76%;object-fit:cover;bottom:12px;border:3px solid rgba(255,255,255,.85)}
+.info{padding:14px 16px 14px;display:flex;flex-direction:column;gap:3px}
+.info small{font-size:15px;color:var(--mut);font-weight:500}
+.info h3{font-size:19px;line-height:1.2;letter-spacing:-.015em}
+.info p{margin:0;font-size:14px;color:var(--mut)}
+.pills{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;background:light-dark(#fff,rgba(255,255,255,.06))}
+.pill.ok{color:var(--up)}.pill.wait{color:light-dark(#1a6fa8,#7cc8ff)}.pill.late{color:var(--down)}
+.fmt{font-size:13px;color:var(--mut)}
+.ft{margin:0 16px;padding:12px 16px 10px;border-radius:0 0 18px 18px;background:light-dark(rgba(15,34,51,.06),rgba(255,255,255,.06));font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.ft b{font-weight:700}
+.arr{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;line-height:1;margin:0 2px;vertical-align:-4px}
+.top3 h3{font-size:19px;margin:28px 0 6px}
+.up{color:var(--up)}.down{color:var(--down)}
+.badge{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;background:var(--soft);color:var(--ink);margin-left:4px;font-weight:600}
+.badge.ok{background:light-dark(#d9f5e7,#123a2a);color:var(--up)}.badge.wait{background:light-dark(#dcefff,#12324a);color:light-dark(#1a6fa8,#7cc8ff)}.badge.late{background:light-dark(#ffe1e4,#45161d);color:var(--down)}
+.empty{padding:48px 10px;text-align:center;color:var(--mut)}
+.empty h2{color:var(--ink);font-size:24px;margin-bottom:8px}
+footer{color:var(--mut);font-size:13px;padding:32px 4px calc(120px + env(safe-area-inset-bottom));text-align:center}
+</style>
+<section id="vListe">
+ <div class="seg" role="group" aria-label="Filtre">
+  <button data-v="liste" aria-pressed="true">En cave</button>
+  <button data-v="boire" aria-pressed="false">À boire</button>
+  <button data-v="bues" aria-pressed="false">Bues</button>
+ </div>
+ <div class="tools" id="tools">
+  <input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher">
+  <select id="regf" aria-label="Filtrer par région"><option value="">Toutes régions</option></select>
+  <select id="sort" aria-label="Trier">
+   <option value="nom">Trier : nom</option>
+   <option value="gain">Trier : meilleure affaire</option>
+   <option value="apogee">Trier : apogée la plus proche</option>
+   <option value="mill">Trier : millésime</option>
+   <option value="val">Trier : valeur</option>
+  </select>
+ </div>
+ <div id="list"></div>
+</section>
+<footer>Votre cave est privée : chaque personne connectée avec son e-mail a sa cave à elle, que personne d'autre ne voit. <a href="#" id="logout">Se déconnecter</a><br>Sur iPhone : ouvrez cette page dans Safari, touchez Partager puis « Sur l'écran d'accueil » pour l'avoir comme une appli.<br>Les cotes sont des estimations à partir des prix publics trouvés en ligne, à titre indicatif.</footer>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:light-dark(rgba(15,34,51,.25),rgba(0,0,0,.5));-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;z-index:10;align-items:flex-end;justify-content:center}
+.ov.open{display:flex;animation:fi .2s ease}
+.ov.open .sheet{animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes fi{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.6}}
+.sheet{--glass:light-dark(rgba(246,251,255,.88),rgba(14,30,40,.9));width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:10px 20px calc(28px + env(safe-area-inset-bottom));border-bottom:0}
+.sheet::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--mut);opacity:.35;margin:0 auto 14px}
+.sheet h2{font-size:26px}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.x{font-size:20px;width:32px;height:32px;min-height:32px;border-radius:50%;background:var(--soft);color:var(--mut);flex:none;line-height:1}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+form label{display:grid;gap:6px;font-size:13px;color:var(--mut);font-weight:500}
+form .full{grid-column:1/-1}
+form input,form select,form textarea{padding:12px 14px;border-radius:12px;border:0;background:light-dark(#fff,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px var(--line);font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.prow{display:flex;gap:14px;align-items:center}
+.pprev{width:84px;height:112px;flex:none;border-radius:16px;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.pprev img{width:100%;height:100%;object-fit:cover}.pprev svg{height:92%}
+.pact{display:grid;gap:8px;justify-items:start}
+.shimg{float:right;width:74px;height:100px;margin:0 0 8px 12px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:var(--soft)}
+.shimg img{width:100%;height:100%;object-fit:cover}.shimg svg{height:90%}
+[hidden]{display:none!important}
+#nmBox{display:grid;gap:4px;align-content:start;font-size:13px;color:var(--mut);animation:fade .3s ease}
+#nmBox::before{content:"Millésime";}
+.nmtag{display:flex;align-items:center;min-height:50px;padding:0 16px;border-radius:12px;background:var(--tile);color:var(--ink);font-size:16px}
+.nmlink{color:var(--blue);font-size:13px;min-height:28px;padding:0;text-align:left;justify-self:start}
+#sugg{margin-top:-6px;border-radius:16px;overflow:hidden;background:light-dark(#fff,rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--line)}
+#sugg button{display:block;width:100%;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+#sugg button:last-child{border-bottom:0}
+#sugg b{display:block;font-weight:600;color:var(--ink)}
+#sugg span,#sugg p{font-size:13px;color:var(--mut);margin:0}
+#sugg .more{font-size:12px;padding:8px 14px}
+#sugg button{animation:fade .25s ease both}
+#sugg p{padding:10px 14px}
+#check{border-radius:16px;padding:14px;background:light-dark(#fff4e5,rgba(255,170,60,.12));box-shadow:inset 0 0 0 1px light-dark(#ffd9a8,rgba(255,170,60,.3));font-size:14px}
+#check.info{background:light-dark(#e9f6ff,rgba(42,167,232,.12));box-shadow:inset 0 0 0 1px light-dark(#bfe3fb,rgba(42,167,232,.3))}
+#check b{display:block;font-size:15px;margin-bottom:4px}
+#check ul{margin:4px 0 10px;padding-left:18px}
+#check .acts{margin-top:8px}
+</style>
+
+<div class="ov" id="ovForm" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+ <div class="sheet glass">
+  <div class="shead"><h2 id="fTitle">Nouvelle bouteille</h2><button class="x" data-close aria-label="Fermer">×</button></div>
+  <form id="form" novalidate>
+   <div class="full prow"><div id="pPrev" class="pprev"></div><div class="pact"><button type="button" class="btn ghost" id="pPick">Photo de la bouteille</button><button type="button" class="btn ghost" id="pDel" hidden>Retirer la photo</button><input id="f-photo" type="file" accept="image/*" hidden><span class="meta">Optionnel : prenez l'étiquette en photo.</span></div></div>
+   <label class="full">Vin ou cuvée *<input id="f-nom" required placeholder="ex. Château Talbot" autocomplete="off"></label>
+   <div class="full" id="sugg" hidden></div>
+   <input id="f-domaine" type="hidden">
+   <label>Appellation<input id="f-appellation" placeholder="ex. Saint-Julien"></label>
+   <label>Région<input id="f-region" placeholder="ex. Bordeaux"></label>
+   <label>Couleur<select id="f-couleur"><option>Rouge</option><option>Blanc</option><option>Rosé</option><option>Effervescent</option><option>Liquoreux</option></select></label>
+   <label id="millWrap">Millésime<input id="f-millesime" type="number" inputmode="numeric" min="1700" max="2100"><button type="button" class="nmlink" id="nmSet">Non millésimé ?</button></label><div id="nmBox" hidden><span class="nmtag">Non millésimé</span><button type="button" class="nmlink" id="nmUndo">Il a un millésime</button></div>
+   <label>Nombre de bouteilles<input id="f-qte" type="number" inputmode="numeric" min="1" value="1"></label>
+   <div class="pricebox"><label id="prixWrap">Prix unitaire (€)<input id="f-prix" type="number" inputmode="decimal" step="0.01" min="0"></label><div id="giftTag" hidden><span class="lbl">Prix d'achat</span><span class="nmtag">0 €</span></div><label class="gift"><input id="f-cadeau" type="checkbox"><span class="sw"></span>Non achetée</label></div>
+   <label>Date d'achat<input id="f-date" type="date"></label>
+   <label>Format<select id="f-format"><option>75 cl</option><option>37,5 cl</option><option>Magnum 150 cl</option></select></label>
+   <label class="full">Notes<textarea id="f-notes" rows="2"></textarea></label>
+   <div class="full" id="check" hidden></div>
+   <div class="acts full"><button class="btn" type="submit" id="fSave">Ajouter à la cave</button><button class="btn ghost" type="button" data-close>Annuler</button></div>
+  </form>
+ </div>
+</div>
+
+<style>
+.meta{color:var(--mut);font-size:15px;margin-top:4px}
+.blk{background:light-dark(#fff,rgba(255,255,255,.06));border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 1px 0 var(--line),0 6px 18px light-dark(rgba(40,110,160,.08),transparent)}
+.blk h3{font-size:17px;margin-bottom:10px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.cmp b{display:block;font-size:22px;letter-spacing:-.02em}
+.cmp span{font-size:13px;color:var(--mut)}
+.spark{width:100%;height:90px;display:block;margin-top:10px}
+.hist{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.stars{display:inline-flex;gap:4px;flex:none}.stars i{width:10px;height:10px;border-radius:50%;background:var(--soft)}.stars i.on{background:linear-gradient(180deg,var(--wine2),var(--wine))}
+.apo{position:relative;height:14px;background:var(--soft);border-radius:999px;margin:12px 0 6px}
+.apo i{position:absolute;top:0;bottom:0;background:var(--wine);border-radius:999px}
+.apo em{position:absolute;top:-5px;width:4px;height:24px;background:var(--gold);border-radius:2px}
+.apoL{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.acc{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.acc li b{display:block}
+.acc li span{font-size:14px;color:var(--mut)}
+.src{font-size:13px;margin-top:8px;color:var(--mut)}
+.src a{color:inherit;overflow-wrap:anywhere}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:none;max-width:90vw}
+</style>
+<div class="ov" id="ovB" role="dialog" aria-modal="true"><div class="sheet glass" id="bSheet"></div></div>
+<div id="toast" role="status"></div>
+
+<style>
+/* ===== Style Apple ===== */
+header{padding:calc(env(safe-area-inset-top) + 30px) 0 2px}
+header h1{font-size:clamp(32px,8.5vw,48px);line-height:1.08;font-weight:600}
+header h1 span{color:var(--mut)}
+.top{align-items:flex-start}
+.plus{width:auto;height:auto;min-height:36px;border-radius:980px;font-size:15px;font-weight:400;padding:7px 18px;margin-top:6px;line-height:1.4}
+.status{font-size:12px;margin-top:6px}
+.seg{background:none;padding:0;gap:8px;margin:22px 0 14px;overflow-x:auto;border-radius:0}
+.seg button{flex:none;border-radius:980px;padding:6px 18px;min-height:36px;font-size:15px;font-weight:400;color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair);background:none}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.tools{gap:10px}
+.tools input,.tools select{background:var(--tile);border-radius:12px;padding:12px 16px;font-size:16px}
+.wc{margin:0 0 16px;background:var(--tile);border-radius:18px;overflow:hidden;transition:transform .2s}
+.wc:active{transform:scale(.985)}
+.wc .bd{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
+.tile{background:none;border-radius:0;min-height:200px}
+.tile .yr,.tile .qx,.tile.light .yr,.tile.light .qx{color:var(--mut);text-shadow:none;font-size:13px;font-weight:600;top:16px}
+.tile .yr{left:18px}.tile .qx{right:4px}
+.tile .bimg{height:78%;bottom:16px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.18))}
+.tile img.bimg{height:74%;max-width:72%;border:0;border-radius:12px;bottom:18px}
+.info{padding:18px 18px 16px 4px;gap:2px}
+.info small{font-size:12px;font-weight:600;color:var(--warm);text-transform:none}
+.info h3{font-size:21px;font-weight:600;line-height:1.19}
+.info p{font-size:14px;margin-top:2px}
+.pills{flex-direction:column;align-items:flex-start;gap:6px;padding-top:12px}
+.pill{border:0;padding:0;background:none;font-size:14px;font-weight:600;color:var(--mut)}
+.pill.ok{color:var(--up)}.pill.wait{color:var(--blue)}.pill.late{color:var(--down)}
+.fmt{font-size:13px;color:var(--mut)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);vertical-align:-1px;margin-right:6px}
+.ft{margin:0;border-radius:0;background:none;border-top:1px solid var(--line);padding:13px 18px;font-size:14px;color:var(--mut);justify-content:space-between}
+.ft b{color:var(--ink);font-weight:600}
+.arr{border:0;width:auto;height:auto;font-size:14px;margin:0}
+.tabbar{background:light-dark(rgba(255,255,255,.82),rgba(22,22,23,.82));-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);border-radius:0;border-top:1px solid var(--line);box-shadow:none}
+.tabbar button{font-size:10px;font-weight:500}
+.tabbar svg{width:25px;height:25px}
+.tabbar button[aria-pressed=true],:root[data-theme=dark] .tabbar button[aria-pressed=true]{color:var(--blue)}
+.kpis{gap:12px}
+.kpi{background:var(--tile);border-radius:18px;padding:20px;border:0;box-shadow:none}
+.kpi b{font-size:clamp(24px,6vw,32px);font-weight:600}
+.kpi span{font-size:14px}
+.top3 h3{font-size:24px;margin:36px 0 14px}
+.rack{background:var(--tile);border-radius:18px;padding:20px;border:0;box-shadow:none}
+.grid{gap:12px}
+.cell{background:var(--tile2);box-shadow:inset 0 0 0 1px var(--hair)}
+.cell.on{background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 -3px 6px rgba(0,0,0,.12)}
+#moveBar{background:var(--blue)}
+.ov{background:rgba(0,0,0,.38);-webkit-backdrop-filter:none;backdrop-filter:none}
+.sheet{background:var(--bg);border:0;border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.15)}
+.sheet h2{font-size:28px;font-weight:600}
+.x{background:var(--tile)}
+.blk{background:var(--tile);box-shadow:none;border-radius:18px;padding:18px}
+.blk h3{font-size:19px}
+.badge{background:var(--bg);font-weight:600;padding:2px 10px}
+.badge.ok{background:var(--bg);color:var(--up)}.badge.wait{background:var(--bg);color:var(--blue)}.badge.late{background:var(--bg);color:var(--down)}
+.stars i.on{background:var(--wine)}
+form input,form select,form textarea{background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair);border-radius:12px;padding:14px 16px}
+form input:focus,form select:focus,form textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--blue)}
+form label{font-size:13px;font-weight:400}
+.pprev,.shimg{background:var(--tile)}
+#sugg{background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair)}
+#check{background:light-dark(#fff8ef,rgba(255,159,10,.12));box-shadow:none}
+#check.info{background:var(--tile);box-shadow:none}
+.empty h2{font-size:28px;font-weight:600}
+footer{font-size:12px}
+</style>
+<style>
+header h1{font-size:clamp(28px,7.4vw,48px)}
+.tile .qx,.tile.light .qx{right:auto;left:18px;top:34px;font-weight:400}
+.tile{background:light-dark(var(--rg,#e3e7ed),color-mix(in srgb,var(--rg,#e3e7ed) 22%,#1c1c1e));margin:8px 0 8px 8px;border-radius:14px;min-height:196px;transition:background .4s}
+.shimg{background:light-dark(var(--rg,#e3e7ed),color-mix(in srgb,var(--rg,#e3e7ed) 22%,#1c1c1e))}
+.info{padding-left:16px}
+/* animations */
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+@keyframes bob{from{transform:translateX(-50%) translateY(14px) rotate(-4deg);opacity:0}}
+.anim .wc{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.anim .wc .bimg{animation:bob .8s cubic-bezier(.2,.9,.25,1.2) both;animation-delay:calc(var(--i,0)*70ms + 120ms)}
+.anim .cell{animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--i,0)*14ms)}
+.anim .kpi{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.anim .kpi:nth-child(2){animation-delay:60ms}.anim .kpi:nth-child(3){animation-delay:120ms}.anim .kpi:nth-child(4){animation-delay:180ms}
+h1.enter{animation:fade .45s cubic-bezier(.2,.8,.2,1)}
+.seg button{transition:background .3s,color .3s,box-shadow .3s}
+.tabbar button{transition:color .2s}
+.tabbar svg{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.tabbar button[aria-pressed=true] svg{transform:scale(1.12)}
+.tabbar button:active svg{transform:scale(.85)}
+.btn{transition:transform .15s,filter .2s}.btn:active{transform:scale(.96);filter:brightness(.92)}
+.cell{transition:transform .2s cubic-bezier(.3,1.5,.5,1),background .3s}
+.blk{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.blk:nth-of-type(2){animation-delay:60ms}.blk:nth-of-type(3){animation-delay:120ms}.blk:nth-of-type(4){animation-delay:180ms}
+.ov.open{animation:fi .3s ease}
+.ov.open .sheet{animation:up .5s cubic-bezier(.2,.9,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.new{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+</style>
+<style>
+/* ===== Verre translucide ===== */
+:root{--gl:light-dark(rgba(255,255,255,.52),rgba(255,255,255,.07));--gl2:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));--glb:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));--gls:0 8px 32px light-dark(rgba(60,40,90,.08),rgba(0,0,0,.35));--blur:blur(28px) saturate(1.8);--domc:light-dark(#8a7f86,#a79ca4);--up:light-dark(#2f9967,#5ad19a);--down:light-dark(#cc4b5c,#ff7b8a);--blue:light-dark(#3a7bd5,#6aa8ff)}
+body{background:light-dark(#f6f3f7,#0c0b10)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:
+ radial-gradient(40% 35% at 15% 12%,light-dark(#f7d9e3,#3a1a28) 0,transparent 70%),
+ radial-gradient(38% 32% at 88% 22%,light-dark(#dcd6f7,#221f45) 0,transparent 70%),
+ radial-gradient(45% 40% at 70% 78%,light-dark(#d4efe6,#10302a) 0,transparent 70%),
+ radial-gradient(35% 30% at 10% 85%,light-dark(#f8e6cf,#33260f) 0,transparent 70%);filter:blur(10px);animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(3%,-2%) scale(1.06)}}
+.gls,.wc,.kpi,.rack,.tools input,.tools select,.blk,.accc,.act,#sugg,.seg{background:var(--gl);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--glb),inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.18)),var(--gls)}
+.wc{border-radius:24px}
+.wc .ft{border-top:1px solid light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08))}
+.tile{background:light-dark(color-mix(in srgb,var(--rg,#e3e7ed) 62%,transparent),color-mix(in srgb,var(--rg,#e3e7ed) 16%,transparent));border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.info small{color:var(--domc);font-weight:500;letter-spacing:.01em}
+.pill.ok{color:var(--up)}.pill.late{color:var(--down)}.pill.wait{color:var(--blue)}
+.btn{background:light-dark(rgba(29,29,31,.82),rgba(255,255,255,.85));color:light-dark(#fff,#111);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 18px rgba(0,0,0,.12);font-weight:500}
+.btn.ghost{background:var(--gl2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--glb),var(--gls)}
+.seg{padding:4px;border-radius:999px;gap:2px;display:inline-flex;max-width:100%}
+.seg button{box-shadow:none;border-radius:999px;color:var(--mut);font-weight:500;padding:6px 18px}
+.seg button[aria-pressed=true]{background:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.18));color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.tools input,.tools select{border-radius:14px}
+.tabbar{left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(360px,calc(100% - 32px));border-radius:32px;padding:6px;background:var(--gl2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:0;box-shadow:inset 0 0 0 1px var(--glb),0 10px 40px rgba(0,0,0,.14)}
+.tabbar button{border-radius:26px;min-height:50px;transition:background .3s,color .2s}
+.tabbar button[aria-pressed=true],:root[data-theme=dark] .tabbar button[aria-pressed=true]{color:var(--ink);background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14))}
+.kpi,.rack,.blk{border-radius:22px}
+.cell{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--glb)}
+.cell.on{background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.55),transparent 55%),color-mix(in srgb,var(--c) 78%,transparent)}
+.ov{background:light-dark(rgba(40,30,50,.18),rgba(0,0,0,.45));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{background:light-dark(rgba(250,248,252,.78),rgba(28,26,32,.8));-webkit-backdrop-filter:blur(40px) saturate(1.8);backdrop-filter:blur(40px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 -10px 50px rgba(0,0,0,.15)}
+.x{background:var(--gl)}
+.badge{background:var(--gl2)}
+form input,form select,form textarea{background:var(--gl2);box-shadow:inset 0 0 0 1px var(--glb)}
+.pprev,.shimg{background:light-dark(color-mix(in srgb,var(--rg,#e3e7ed) 62%,transparent),color-mix(in srgb,var(--rg,#e3e7ed) 16%,transparent))}
+.stars i.on{background:light-dark(#b76e86,#e08aa4)}
+.apo i{background:linear-gradient(90deg,light-dark(#e6b8c6,#7a3a50),light-dark(#b76e86,#c86a88))}
+.spark polyline{stroke:light-dark(#b76e86,#e08aa4)}.spark circle{fill:light-dark(#b76e86,#e08aa4)}
+#moveBar{background:var(--gl2);color:var(--ink);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--glb)}
+#moveBar .btn{background:var(--ink);color:var(--bg)}
+.brand{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;margin-bottom:14px;background:var(--gl2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 0 0 1px var(--glb),var(--gls);animation:fade .6s cubic-bezier(.2,.8,.2,1)}
+.brand svg{width:24px;height:29px;filter:drop-shadow(0 2px 3px rgba(91,35,80,.25))}
+.brand span{font-weight:700;font-size:17px;letter-spacing:-.02em;background:linear-gradient(90deg,light-dark(#5b2350,#e7b6d0),light-dark(#9a4f86,#c98ab8));-webkit-background-clip:text;background-clip:text;color:transparent}
+header{padding-top:calc(env(safe-area-inset-top) + 18px)}
+.top{align-items:center}
+.brand{margin:0;padding:8px 18px 8px 10px;gap:10px}
+.brand svg{width:32px;height:38px}
+.brand span{font-size:26px;letter-spacing:-.03em}
+.plus{margin-top:0}
+header .status{margin:10px 2px 0}
+/* fiche : accords illustrés */
+.accb{padding-inline:0}.accb h3{padding-inline:18px}
+.accs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 18px 12px;scrollbar-width:none}
+.accs::-webkit-scrollbar{display:none}
+.accc{flex:none;width:150px;scroll-snap-align:start;border-radius:20px;padding:12px;display:grid;gap:4px;align-content:start}
+.accc .emo{height:96px;border-radius:14px;display:grid;place-items:center;font-size:52px;background:linear-gradient(160deg,hsl(var(--h) 70% 92% / .9),hsl(calc(var(--h) + 40) 60% 85% / .7));margin-bottom:6px}
+:root[data-theme=dark] .accc .emo{background:linear-gradient(160deg,hsl(var(--h) 30% 25% / .8),hsl(calc(var(--h) + 40) 30% 18% / .6))}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .accc .emo{background:linear-gradient(160deg,hsl(var(--h) 30% 25% / .8),hsl(calc(var(--h) + 40) 30% 18% / .6))}}
+.accc b{font-size:15px;line-height:1.25}.accc span{font-size:13px;color:var(--mut);line-height:1.35}
+/* fiche : actions */
+.btn.wide{width:100%;margin-top:18px;min-height:52px;font-size:17px}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.act{border-radius:18px;min-height:64px;display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:15px;font-weight:500;text-align:left;transition:transform .15s}
+.act:active{transform:scale(.96)}
+.act i{font-style:normal;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.12));font-size:16px}
+.agrid .act:last-child:nth-child(odd){grid-column:1/-1;justify-content:center}
+.delrow{display:flex;justify-content:center;margin-top:18px}
+.del{color:var(--down);font-size:15px;padding:8px 22px;border-radius:999px;transition:background .2s}
+.del:active,.del[data-sure]{background:light-dark(rgba(204,75,92,.1),rgba(255,123,138,.12))}
+footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+</style>
+<style>
+/* ===== Harmonisation : sans contours, fondu dans le fond ===== */
+:root{--soft2:light-dark(rgba(255,255,255,.42),rgba(255,255,255,.05));--soft3:light-dark(rgba(40,20,50,.045),rgba(255,255,255,.06))}
+.brand{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;gap:8px;animation:none}
+.brand svg{width:28px;height:34px;filter:none}
+.brand span{font-size:24px;font-weight:650}
+.plus{background:var(--soft3);color:var(--ink);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:15px;font-weight:500;padding:7px 14px;min-height:34px}
+.plus::before{content:"+";margin-right:6px;font-weight:400;font-size:18px;line-height:0;vertical-align:-1px}
+header .status{font-size:12px;opacity:.7}
+.seg{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;gap:22px;margin:22px 2px 12px}
+.seg button{background:none!important;box-shadow:none!important;padding:4px 0;min-height:36px;font-size:16px;color:var(--mut);position:relative}
+.seg button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.seg button::after{content:"";position:absolute;left:50%;bottom:0;width:5px;height:5px;border-radius:50%;background:currentColor;transform:translateX(-50%) scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.seg button[aria-pressed=true]::after{transform:translateX(-50%) scale(1)}
+.tools{flex-wrap:nowrap;gap:8px;margin-bottom:6px}
+.tools input,.tools select{background:var(--soft3);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:12px;padding:9px 14px;font-size:16px;min-height:40px}
+.tools input{flex:1 1 auto}
+.tools select{flex:0 0 auto;width:auto;max-width:42%;color:var(--mut)}
+.wc,.kpi,.rack,.blk,.accc,.act,#sugg{background:var(--soft2);box-shadow:none;-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+.wc{border-radius:22px;margin-bottom:12px}
+.wc .ft{border-top:1px solid var(--soft3);padding:11px 18px}
+.tile{box-shadow:none;margin:6px 0 6px 6px;border-radius:17px}
+.info small{font-size:13px}
+.cell{box-shadow:none;background:var(--soft3)}
+.cell.on{box-shadow:inset 0 -2px 5px rgba(0,0,0,.1)}
+.tabbar{background:light-dark(rgba(255,255,255,.55),rgba(30,28,36,.55));box-shadow:0 8px 30px light-dark(rgba(60,40,90,.10),rgba(0,0,0,.4));width:min(300px,calc(100% - 48px));padding:5px}
+.tabbar button{min-height:46px}
+.tabbar button[aria-pressed=true],:root[data-theme=dark] .tabbar button[aria-pressed=true]{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1))}
+.btn{box-shadow:none}
+.btn.ghost{background:var(--soft3);box-shadow:none}
+.btn.wide{min-height:48px;font-size:16px}
+.act{min-height:56px;font-size:15px;background:var(--soft3);-webkit-backdrop-filter:none;backdrop-filter:none}
+.act i{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));width:30px;height:30px;font-size:15px}
+.blk{background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.05))}
+.accc{background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06))}
+.x{background:var(--soft3)}
+.badge{background:none;padding:0 0 0 6px}
+form input,form select,form textarea{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06));box-shadow:none}
+form input:focus,form select:focus,form textarea:focus{box-shadow:0 0 0 2px light-dark(rgba(91,35,80,.25),rgba(231,182,208,.35))}
+.sheet{box-shadow:0 -10px 40px rgba(0,0,0,.1)}
+#check{box-shadow:none}
+#moveBar{box-shadow:none;background:var(--soft2)}
+</style>
+<style>
+:root{--frf:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.09));--frl:light-dark(rgba(120,90,120,.45),rgba(255,255,255,.3));--wf:light-dark(rgba(255,255,255,.3),rgba(255,255,255,.035));--wl:light-dark(rgba(120,90,120,.18),rgba(255,255,255,.1))}
+.ov{z-index:2000}#toast{z-index:2100}.tabbar{z-index:1500}
+.mapwrap{position:relative;margin-top:14px;border-radius:24px;overflow:hidden;background:var(--soft2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#map{height:calc(100vh - 250px);height:calc(100dvh - 250px);min-height:360px;background:transparent;isolation:isolate;z-index:0;font:inherit}
+.mapmsg{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:500;font-size:13px;color:var(--mut);background:var(--gl2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);padding:6px 12px;border-radius:999px}
+.mapmsg:empty{display:none}
+.leaflet-container{background:transparent!important;font:inherit}
+.leaflet-control-zoom{border:0!important;box-shadow:none!important;margin:0 14px 14px 0!important}
+.leaflet-control-zoom a{background:var(--gl2)!important;color:var(--ink)!important;border:0!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);width:36px!important;height:36px!important;line-height:36px!important;border-radius:12px!important;margin-top:6px}
+.rlab span{display:inline-block;transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;font-weight:600;letter-spacing:.04em;color:light-dark(rgba(80,50,80,.5),rgba(255,255,255,.4));text-transform:uppercase;pointer-events:none}
+.zin .rlab{display:none}
+.mk{background:none;border:0}
+.mkb{position:relative;border-radius:50%;display:grid;place-items:center;background:light-dark(color-mix(in srgb,var(--rg) 80%,white),color-mix(in srgb,var(--rg) 30%,#222));box-shadow:0 4px 14px rgba(60,30,60,.22),inset 0 0 0 2px rgba(255,255,255,.8);transform:translate(0,0);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.mkb:hover{transform:scale(1.12)}
+.mki{height:72%;width:auto}
+.mkb b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:light-dark(#2a1d2a,#f2e9f0);color:light-dark(#fff,#1a1118);font-size:11px;display:grid;place-items:center}
+.leaflet-popup-content-wrapper{background:light-dark(rgba(255,255,255,.88),rgba(36,32,40,.9));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.15);color:var(--ink)}
+.leaflet-popup-tip{background:light-dark(rgba(255,255,255,.88),rgba(36,32,40,.9));box-shadow:none}
+.leaflet-popup-content{margin:12px 12px 10px;font-size:14px;line-height:1.35}
+.pop small{display:block;color:var(--mut);font-size:12px;margin:0 4px 6px}
+.pop button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:8px 6px;border-radius:12px;min-height:44px}
+.pop button:active,.pop button:hover{background:var(--soft3)}
+.pop button i{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.pop em{font-style:normal;color:var(--mut);font-size:12px}
+.pop p{margin:6px 4px 0;font-size:11px;color:var(--mut)}
+.mapleg{padding:12px 2px 0}
+.mlt{margin:0 0 10px;font-size:13px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--soft2);font-size:14px;min-height:36px}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip span{color:var(--mut);font-size:12px}
+.anim .chip{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.tools{flex-wrap:wrap}.tools input{flex:1 1 100%}.tools select,.tools select#regf{flex:1 1 0;max-width:none}
+.frp{fill:var(--frf);stroke:var(--frl)}.wp{fill:var(--wf);stroke:var(--wl)}
+</style>
+<style>
+.tile .halo{position:absolute;left:50%;top:54%;width:min(78%,120px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.06));box-shadow:0 0 0 3px var(--ring),0 6px 18px rgba(60,30,60,.12);z-index:0}
+.tile .bimg{z-index:1}
+.tile .qb{position:absolute;top:12px;right:12px;z-index:3;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:light-dark(#2a1d2a,#f2e9f0);color:light-dark(#fff,#1a1118);font-size:13px;font-weight:600;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.anim .wc .qb{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i,0)*70ms + 300ms)}
+.mkb{box-shadow:0 4px 14px rgba(60,30,60,.22),inset 0 0 0 3px var(--ring)}
+.mkb b{top:-5px;right:-5px}
+</style>
+<style>
+.pricebox{display:grid;gap:8px;align-content:start}
+#giftTag{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+.gift{display:flex!important;align-items:center;gap:10px;font-size:14px!important;color:var(--ink)!important;cursor:pointer;min-height:32px;grid-template-columns:none}
+.gift input{position:absolute;opacity:0;width:1px;height:1px}
+.gift .sw{width:40px;height:24px;border-radius:12px;background:var(--soft3);position:relative;transition:background .25s;flex:none;box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
+.gift .sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.gift input:checked+.sw{background:light-dark(#b76e86,#c86a88)}
+.gift input:checked+.sw::after{transform:translateX(16px)}
+.gift input:focus-visible+.sw{outline:2px solid var(--blue);outline-offset:2px}
+.giftb{color:light-dark(#9a4f86,#e0a8cf)}
+</style>
+<style>
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+form .bad,form .bad:focus{box-shadow:0 0 0 2px light-dark(#d94a5f,#ff7b8a)!important;background:light-dark(rgba(255,235,238,.85),rgba(255,90,110,.1))!important;animation:shake .35s ease}
+form .badl{color:light-dark(#c23a50,#ff8a98)}
+</style>
+<style>
+/* ===== DA maison : crème, aplats, typographie éditoriale ===== */
+:root{--cr:light-dark(#f6f1ea,#171513);--cr2:light-dark(#efe8de,#201d1a);--ink:light-dark(#1d1a17,#efe9e1);--mut:light-dark(#857b70,#9d9387);--hair:light-dark(#d8cfc3,#3a352f);--or:#d4561c;--or2:light-dark(#d4561c,#f07a3e);--up:light-dark(#3f7a4f,#7bc08c);--down:light-dark(#b23a2e,#f08a7e);--blue:var(--or2);--serif:"Cormorant Garamond",Garamond,"Times New Roman",serif;--sans:Jost,"Futura","Avenir Next",system-ui,sans-serif}
+body{background:var(--cr)!important;font-family:var(--sans);font-weight:400;letter-spacing:0;color:var(--ink)}
+body::before{display:none!important}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:0}
+/* entête */
+header{padding:calc(env(safe-area-inset-top) + 20px) 0 0;border-bottom:1px solid var(--hair);margin-bottom:6px}
+.top{padding-bottom:14px}
+.brand svg{width:24px;height:30px}
+.brand svg [fill^="url(#gr)"],.brand svg g:first-of-type{fill:var(--or2)}
+.brand span{font-family:var(--serif);font-weight:600;font-size:30px;background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink);letter-spacing:.01em}
+header .status{display:none}
+.plus{background:var(--ink)!important;color:var(--cr)!important;border-radius:0!important;font-family:var(--sans);font-size:13px!important;font-weight:500;letter-spacing:.12em;text-transform:uppercase;padding:10px 16px!important;min-height:38px!important}
+.plus::before{font-size:16px}
+/* filtres */
+.seg{gap:26px;margin:18px 0 14px;border-bottom:0}
+.seg button{font-family:var(--sans);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:400;color:var(--mut);padding:6px 0}
+.seg button[aria-pressed=true]{color:var(--ink);font-weight:500}
+.seg button::after{width:100%;height:1.5px;border-radius:0;bottom:-2px;left:0;transform:scaleX(0)!important;transform-origin:left;background:var(--or2);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.seg button[aria-pressed=true]::after{transform:scaleX(1)!important}
+.tools input,.tools select{background:transparent!important;border-radius:0!important;border:0;border-bottom:1px solid var(--hair)!important;padding:10px 2px!important;font-family:var(--sans);font-size:15px;color:var(--ink)}
+.tools input:focus,.tools select:focus{outline:none;border-bottom-color:var(--ink)!important}
+.tools select{color:var(--mut);-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%)!important;background-position:calc(100% - 10px) 55%,calc(100% - 5px) 55%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
+/* fiches vins : éditorial à plat */
+.wc{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;border-bottom:1px solid var(--hair);margin:0!important;padding:18px 0}
+.wc .bd{grid-template-columns:minmax(0,42%) minmax(0,1fr)}
+.tile{margin:0!important;border-radius:2px!important;min-height:210px;background:light-dark(var(--rg,#e7e0d5),color-mix(in srgb,var(--rg,#e7e0d5) 14%,#201d1a))!important;box-shadow:none!important}
+.tile .yr{font-family:var(--serif);font-size:20px!important;font-weight:500;color:light-dark(rgba(29,26,23,.7),rgba(239,233,225,.7))!important;top:12px!important;left:14px!important;font-style:italic}
+.tile .qb{border-radius:0;background:var(--ink);color:var(--cr);font-family:var(--sans);font-weight:500;font-size:12px;top:14px;right:14px;min-width:22px;height:22px;box-shadow:none}
+.tile .bimg{filter:drop-shadow(0 14px 10px rgba(60,40,20,.18))}
+.info{padding:6px 4px 4px 18px!important;gap:4px}
+.info small{font-family:var(--sans);font-size:11px!important;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)!important;font-weight:400}
+.info h3{font-family:var(--serif);font-size:26px!important;font-weight:500;line-height:1.05}
+.info p{font-size:14px;color:var(--mut);font-weight:300}
+.pill{font-family:var(--sans);font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;font-weight:400!important}
+.pill.ok{color:var(--up)}.pill.wait{color:var(--mut)}.pill.late{color:var(--or2)}
+.fmt{font-weight:300}
+.sw{box-shadow:none}
+.wc .ft{border-top:0!important;padding:12px 0 0!important;font-size:13px;color:var(--mut);font-weight:300}
+.wc .ft b{font-weight:500;color:var(--ink)}
+.giftb{color:var(--or2)!important;font-weight:500}
+#list .wc:first-child{border-top:1px solid var(--hair)}
+/* valeur */
+.kpis{gap:0!important;border-top:1px solid var(--hair);border-left:1px solid var(--hair);margin-top:18px!important}
+.kpi{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:20px 16px!important}
+.kpi b{font-family:var(--serif);font-weight:500;font-size:clamp(30px,8vw,40px)!important}
+.kpi span{font-size:11px!important;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.kpi.gain b{color:var(--up)}
+#refreshAll{border-radius:0!important}
+.top3 h3{font-family:var(--serif);font-size:30px!important;font-weight:500}
+/* barre du bas */
+.tabbar{left:0!important;right:0!important;transform:none!important;width:auto!important;bottom:0!important;border-radius:0!important;padding:6px 10px calc(6px + env(safe-area-inset-bottom))!important;background:light-dark(rgba(246,241,234,.94),rgba(23,21,19,.94))!important;box-shadow:none!important;border-top:1px solid var(--hair)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+.tabbar button{background:none!important;border-radius:0!important;font-family:var(--sans);font-size:10px!important;letter-spacing:.14em;text-transform:uppercase;font-weight:400;color:var(--mut)}
+.tabbar svg{width:22px!important;height:22px!important}
+.tabbar button[aria-pressed=true],:root[data-theme=dark] .tabbar button[aria-pressed=true]{color:var(--or2)!important}
+.tabbar button[aria-pressed=true] svg{transform:none}
+/* boutons */
+.btn{border-radius:0!important;background:var(--ink)!important;color:var(--cr)!important;font-family:var(--sans);font-size:13px!important;font-weight:500;letter-spacing:.12em;text-transform:uppercase;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.btn.ghost{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink)!important}
+.btn.wide{background:var(--or)!important;color:#fff!important}
+/* feuille / fiche */
+.ov{background:light-dark(rgba(29,26,23,.28),rgba(0,0,0,.55))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.sheet{background:var(--cr)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;box-shadow:0 -1px 0 var(--hair)!important}
+.sheet::before{border-radius:0;height:2px;width:32px;background:var(--hair);opacity:1}
+.sheet h2{font-family:var(--serif);font-size:34px!important;font-weight:500;line-height:1.05}
+.x{border-radius:0!important;background:transparent!important;font-size:22px;color:var(--ink)}
+.meta{font-weight:300}
+.blk{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;border-top:1px solid var(--hair);padding:20px 0!important;margin-top:0!important}
+.blk h3{font-family:var(--serif);font-size:24px!important;font-weight:500}
+.cmp b{font-family:var(--serif);font-weight:500;font-size:28px!important}
+.cmp span{font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.badge,.badge.ok,.badge.wait,.badge.late{background:transparent!important}.badge{font-family:var(--sans);font-size:11px!important;letter-spacing:.1em;text-transform:uppercase;font-weight:400!important}
+.apo{border-radius:0!important;height:6px!important;background:var(--hair)!important}
+.apo i{border-radius:0!important;background:var(--ink)!important}
+.apo em{background:var(--or2)!important;width:2px!important;height:18px!important;top:-6px!important}
+.apoL span:nth-child(2){color:var(--or2)!important}
+.stars i{border-radius:0!important;width:14px!important;height:3px!important}.stars i.on{background:var(--ink)!important}
+.spark polyline{stroke:var(--ink)!important}.spark circle{fill:var(--ink)!important}.spark line{stroke:var(--or2)!important}
+.hist span[style]{color:var(--or2)!important}
+.accb{border-top:1px solid var(--hair)}
+.accb h3{padding-inline:0!important}
+.accs{padding:4px 0 6px!important;gap:14px}
+.accc{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;padding:0!important;width:156px}
+.accc .emo{border-radius:2px!important;height:120px!important;background:light-dark(hsl(var(--h) 38% 90%),hsl(var(--h) 18% 20%))!important;font-size:54px}
+.accc b{font-family:var(--serif);font-size:19px!important;font-weight:500;margin-top:4px}
+.accc span{font-weight:300}
+.agrid{gap:0!important;border-top:1px solid var(--hair);border-left:1px solid var(--hair);margin-top:16px!important}
+.act{background:transparent!important;border-radius:0!important;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);min-height:58px!important;font-family:var(--sans);font-size:12px!important;letter-spacing:.12em;text-transform:uppercase;font-weight:400!important;justify-content:flex-start}
+.act i{background:transparent!important;border-radius:0!important;width:22px!important;font-size:17px!important}
+.act:active{background:var(--cr2)!important;transform:none}
+.del{font-family:var(--sans);font-size:12px!important;letter-spacing:.14em;text-transform:uppercase;color:var(--down);border-radius:0!important;text-decoration:underline;text-underline-offset:4px}
+.shimg{border-radius:2px!important;background:light-dark(var(--rg,#e7e0d5),color-mix(in srgb,var(--rg,#e7e0d5) 14%,#201d1a))!important}
+/* formulaire */
+#fTitle{font-family:var(--serif)}
+form label{font-family:var(--sans);font-size:11px!important;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:400!important}
+form input,form select,form textarea{background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0;border-bottom:1px solid var(--hair)!important;padding:10px 0!important;font-family:var(--sans);font-size:17px;letter-spacing:0;text-transform:none}
+form input:focus,form select:focus,form textarea:focus{border-bottom-color:var(--ink)!important;box-shadow:none!important}
+form textarea{border:1px solid var(--hair)!important;padding:10px!important}
+form .bad,form .bad:focus{background:transparent!important;box-shadow:none!important;border-bottom:2px solid var(--down)!important;color:var(--down)}
+.nmtag{border-radius:0!important;background:transparent!important;border-bottom:1px solid var(--hair);padding:0!important;min-height:44px!important;font-size:17px!important;letter-spacing:0;text-transform:none}
+.nmlink{font-family:var(--sans);font-size:12px!important;color:var(--or2)!important;letter-spacing:.02em;text-transform:none;text-decoration:underline;text-underline-offset:3px}
+.gift{text-transform:none!important;letter-spacing:0!important;font-size:14px!important}
+.gift .sw{border-radius:0!important;width:36px;height:20px;background:var(--hair)!important;box-shadow:none!important}
+.gift .sw::after{border-radius:0!important;width:16px;height:16px;box-shadow:none}
+.gift input:checked+.sw{background:var(--or)!important}
+.pprev{border-radius:2px!important;background:var(--cr2)!important}
+#pPick,#pDel{font-size:12px!important}
+#sugg{background:var(--cr)!important;border-radius:0!important;box-shadow:0 0 0 1px var(--hair)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#sugg b{font-family:var(--serif);font-size:19px;font-weight:500}
+#sugg button{border-bottom:1px solid var(--hair)}
+#check{border-radius:0!important;background:var(--cr2)!important;border-left:2px solid var(--or2)}
+/* carte */
+.mapwrap{border-radius:0!important;background:var(--cr2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--hair)}
+:root{--frf:light-dark(#fbf8f3,#26221e);--frl:light-dark(#b9ad9d,#5a5148);--wf:light-dark(#efe8de,#1d1a17);--wl:light-dark(#d8cfc3,#2e2a25)}
+.rlab span{font-family:var(--sans);font-weight:400;letter-spacing:.16em;color:light-dark(rgba(29,26,23,.45),rgba(239,233,225,.4))}
+.mkb{background:light-dark(var(--rg),color-mix(in srgb,var(--rg) 22%,#26221e))!important}
+.mkb b{border-radius:0!important;background:var(--ink)!important;color:var(--cr)!important}
+.leaflet-control-zoom a{border-radius:0!important;background:var(--cr)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px var(--hair)!important}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{border-radius:0!important;background:var(--cr)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 0 1px var(--hair),0 10px 30px rgba(0,0,0,.08)!important}
+.pop b{font-family:var(--serif);font-size:17px;font-weight:500}
+.pop button{border-radius:0}
+.chip{border-radius:0!important;background:transparent!important;box-shadow:inset 0 0 0 1px var(--hair);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.chip i{border-radius:0;width:12px;height:12px}
+.mlt{font-size:12px;letter-spacing:.06em}
+footer{font-size:11px;letter-spacing:.04em;color:var(--mut)}
+#toast{border-radius:0;font-family:var(--sans);font-size:13px;letter-spacing:.04em}
+.empty h2{font-family:var(--serif);font-size:32px!important;font-weight:500}
+</style>
+<style>
+.hright{display:grid;justify-items:end;gap:8px}
+.filt{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:2px 0;font-family:var(--sans);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);position:relative}
+.filt svg{width:16px;height:16px}
+.filt[aria-expanded=true]{color:var(--or2)}
+.filt i{position:absolute;top:2px;right:-8px;width:6px;height:6px;border-radius:50%;background:var(--or2)}
+.filt[hidden]{display:none}
+.tools{display:none!important}
+.tools.open{display:flex!important;animation:fade .3s cubic-bezier(.2,.8,.2,1);margin:0 0 10px}
+.seg{overflow:visible!important}
+.seg button:not([aria-pressed=true])::after{content:none!important}
+</style>
+<style>
+.tile img.bimg.prod{object-fit:contain;border:0!important;border-radius:0!important;height:86%!important;max-width:84%!important;bottom:10px!important;mix-blend-mode:multiply;filter:none}
+:root[data-theme=dark] .tile img.bimg.prod{mix-blend-mode:normal}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tile img.bimg.prod{mix-blend-mode:normal}}
+.shimg img{object-fit:contain!important;mix-blend-mode:multiply}
+#login{position:fixed;inset:0;z-index:5000;background:var(--cr,#f6f1ea);display:grid;place-items:center;padding:24px}
+#login .box{width:min(380px,100%);display:grid!important;grid-template-columns:1fr!important;gap:16px;margin:0}
+#login h1{font-family:var(--serif);font-weight:500;font-size:44px;margin:0;display:flex;align-items:center;gap:10px}
+#login p{margin:0;color:var(--mut);font-weight:300}
+#login input{font:inherit;font-size:17px;background:transparent;border:0;border-bottom:1px solid var(--hair);padding:12px 0;color:var(--ink);border-radius:0}
+#login input:focus{outline:none;border-bottom-color:var(--ink)}
+#login .err{color:var(--down);font-size:14px;min-height:20px}
+footer a{color:inherit}
+</style>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#form input,#form textarea,#form select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="backend.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 2;const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+function fuzzy(q,text){
+ const Q=norm(q),T=norm(text);if(!Q)return true;if(T.includes(Q))return true;
+ const words=T.split(' ');
+ return Q.split(' ').every(t=>words.some(w=>w.startsWith(t)||(t.length>=4&&(lev(t,w)<=1||lev(t,w.slice(0,t.length))<=1))));
+}
+const fmt=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const eur=n=>n==null||isNaN(n)?'—':fmt.format(n);
+const pct=n=>n==null||!isFinite(n)?'':(n>0?'+':'')+Math.round(n)+' %';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const YEAR=new Date().getFullYear();
+const COL={Rouge:'#7b1e2e',Blanc:'#e3cf7a',Rosé:'#ef9fa6',Effervescent:'#f2e4a8',Liquoreux:'#d39a2e'};
+const LIGHT=new Set(['Blanc','Rosé','Effervescent','Liquoreux']);
+const STALE_DAYS=30;
+const RING={Rouge:'#9b2038',Blanc:'#ffffff',Rosé:'#f2a7b1',Effervescent:'#e9cf5f',Liquoreux:'#d8a032'};const ringOf=b=>RING[b.couleur]||RING.Rouge;
+const MQ=['médiocre','moyen','bon','très bon','exceptionnel'];
+const MQK={'médiocre':'late','moyen':'','bon':'wait','très bon':'ok','exceptionnel':'ok'};
+const mqBadge=b=>b.analyse?.mq?`<span class="badge ${MQK[b.analyse.mq]}">Millésime ${esc(b.analyse.mq)}</span>`:'';
+const mqDots=q=>{const n=MQ.indexOf(q)+1;return `<span class="stars" aria-label="${n} sur 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`};
+
+let bottles=[],cfg={cols:6,rows:8},store=null,view='liste',openId=null,moving=null;
+let sample=null,canSearch=false;const busy=new Set();let runningAll=false;
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const lastCote=b=>b.cotes?.length?b.cotes[b.cotes.length-1]:null;
+const daysSince=d=>d?(Date.now()-new Date(d+'T12:00').getTime())/864e5:Infinity;
+const active=()=>bottles.filter(b=>(b.qte|0)>0);
+function apogee(b){
+ const a=b.analyse;if(!a?.debut||!a?.fin)return null;
+ if(YEAR<a.debut)return{k:'wait',t:'À garder jusqu\'en '+a.debut};
+ if(YEAR>a.fin)return{k:'late',t:'Apogée passée, à boire'};
+ if(a.fin-YEAR<=1)return{k:'late',t:'À boire avant '+(a.fin+1)};
+ return{k:'ok',t:'À son apogée'};
+}
+
+/* ---------- stockage ---------- */
+function upsert(b){const i=bottles.findIndex(x=>x.id===b.id);if(i<0)bottles.push(b);else bottles[i]=b}
+function save(b){b.maj=new Date().toISOString();upsert(b);render();store?.put(b).catch(()=>toast('Échec de la sauvegarde'))}
+function removeB(id){bottles=bottles.filter(x=>x.id!==id);render();store?.del(id).catch(()=>toast('Échec de la suppression'))}
+function saveCfg(){render();store?.putCfg(cfg).catch(()=>{})}
+function setStatus(s){$('status').textContent=s}
+
+function useLocal(){
+ let d={};try{d=JSON.parse(localStorage.getItem('cave-vin')||'{}')}catch(e){}
+ bottles=d.bottles||[];if(d.cfg)cfg=d.cfg;
+ const w=()=>{try{localStorage.setItem('cave-vin',JSON.stringify({bottles,cfg}))}catch(e){}return Promise.resolve()};
+ store={put:w,del:w,putCfg:w};
+ setStatus('Sauvegarde sur cet appareil uniquement');render();
+}
+async function initStore(){
+ const use=self.claude?.use;
+ if(!use){useLocal();return}
+ const slow=setTimeout(()=>setStatus('Connexion lente…'),10000);
+ try{
+  const [db,user]=await Promise.all([use('db'),use('user')]);
+  if(!db||!user)throw 0;
+  const id=await user.id();
+  const col=db.collection('data/users/'+id);
+  store={
+   put:b=>col.doc(b.id).set(JSON.parse(JSON.stringify(b))),
+   del:i=>col.doc(i).delete(),
+   putCfg:c=>col.doc('_cfg').set({cols:c.cols,rows:c.rows})
+  };
+  col.onSnapshot(s=>{
+   clearTimeout(slow);
+   const all=s.docs.map(d=>({...d.data(),id:d.id}));
+   const c=all.find(x=>x.id==='_cfg');if(c)cfg={cols:c.cols||6,rows:c.rows||8};
+   bottles=all.filter(x=>x.id!=='_cfg');
+   setStatus('Synchronisée');if(!initStore.done){initStore.done=1;animNext=true}render();
+  },()=>{clearTimeout(slow);setStatus('Erreur de synchronisation')});
+ }catch(e){clearTimeout(slow);useLocal()}
+}
+async function initSample(){
+ try{sample=await self.claude?.use?.('sample');if(sample){const l=await sample.limits();canSearch=!!l?.webSearch}}catch(e){sample=null}
+ render();
+}
+
+/* ---------- casier ---------- */
+function cellMap(){const m={};for(const b of active())for(const c of b.cells||[])m[c]=b;return m}
+function freeCells(n,prefer){
+ const m=cellMap(),tot=cfg.cols*cfg.rows,out=[];
+ const order=[];if(prefer!=null)for(let i=prefer;i<tot;i++)order.push(i);for(let i=0;i<tot;i++)if(!order.includes(i))order.push(i);
+ for(const i of order){if(out.length>=n)break;if(!m[i])out.push(i)}
+ return out;
+}
+function renderCave(){
+ const m=cellMap(),tot=cfg.cols*cfg.rows,g=$('grid');
+ g.style.gridTemplateColumns=`repeat(${cfg.cols},minmax(0,1fr))`;
+ let h='';
+ for(let i=0;i<tot;i++){
+  const b=m[i];
+  if(b){const yr=b.millesime?"'"+String(b.millesime).slice(-2):'';
+   h+=`<button style="--i:${i}" class="cell on${LIGHT.has(b.couleur)?' light':''}${openId===b.id?' sel':''}" style="--c:${COL[b.couleur]||COL.Rouge}" data-cell="${i}" aria-label="${esc((b.domaine?b.domaine+' ':'')+b.nom+' '+(b.millesime||''))}"><small>${esc(yr)}</small></button>`;
+  }else h+=`<button style="--i:${i}" class="cell" data-cell="${i}" aria-label="Case vide ${i+1}"></button>`;
+ }
+ g.innerHTML=h;
+ const used=new Set(active().map(b=>b.couleur));
+ $('legend').innerHTML=Object.entries(COL).filter(([k])=>used.has(k)).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('')+(active().length?'':'<span>Touchez une case vide ou Ajouter pour ranger votre première bouteille.</span>');
+ const hors=active().reduce((s,b)=>s+Math.max(0,(b.qte|0)-(b.cells?.length||0)),0);
+ $('hors').textContent=hors?`${hors} bouteille${hors>1?'s':''} hors casier (agrandissez le casier pour les ranger).`:'';
+ if(document.activeElement!==$('cCols'))$('cCols').value=cfg.cols;
+ if(document.activeElement!==$('cRows'))$('cRows').value=cfg.rows;
+ $('moveBar').style.display=moving?'flex':'none';
+}
+
+/* ---------- liste ---------- */
+function gainOf(b){const c=lastCote(b);if(b.cadeau)return c?.p!=null?Infinity:null;return c?.p!=null&&b.prix>0?(c.p-b.prix)/b.prix*100:null}
+function renderList(){
+ const q=$('q').value.trim().toLowerCase(),s=$('sort').value;
+ let arr=view==='bues'?bottles.filter(b=>(b.bues|0)>0):active();
+ if(view==='boire')arr=arr.filter(b=>{const a=apogee(b);return a&&a.k!=='wait'});
+ fillRegionFilter();const rf=$('regf').value;if(rf)arr=arr.filter(b=>groupOf(b)===rf);
+ if(q)arr=arr.filter(b=>fuzzy(q,[b.nom,b.domaine,b.appellation,b.region,b.millesime].join(' ')));
+ const by={nom:(a,b)=>(a.domaine+a.nom).localeCompare(b.domaine+b.nom,'fr'),
+  gain:(a,b)=>(gainOf(b)??-1e9)-(gainOf(a)??-1e9),
+  apogee:(a,b)=>(a.analyse?.fin??9999)-(b.analyse?.fin??9999),
+  mill:(a,b)=>(a.millesime||0)-(b.millesime||0),
+  val:(a,b)=>((lastCote(b)?.p??b.prix??0)*(b.qte||1))-((lastCote(a)?.p??a.prix??0)*(a.qte||1))};
+ arr.sort(by[s]||by.nom);
+ if(!arr.length){$('list').innerHTML=`<div class="empty"><h2>${view==='boire'?'Rien à boire en urgence':view==='bues'?'Aucune bouteille bue':'Votre cave est vide'}</h2><p>${view==='boire'?'Les bouteilles analysées dont l\'apogée est atteinte apparaîtront ici.':view==='bues'?'Quand vous débouchez une bouteille, elle s\'ajoute ici.':'Touchez Ajouter en haut à droite pour ajouter votre première bouteille.'}</p></div>`;return}
+ $('list').innerHTML=arr.map(card).join('');
+}
+const GLASS={Rouge:'#2a0b12',Blanc:'#7d8a2e',Rosé:'#f2c2c6',Effervescent:'#2f3d1c',Liquoreux:'#c58a1e'};
+const CAPS={Rouge:'#7b1e2e',Blanc:'#d8c56a',Rosé:'#e7949c',Effervescent:'#d9c27a',Liquoreux:'#a56a12'};
+function bottleSVG(b){
+ const g=GLASS[b.couleur]||GLASS.Rouge,c=CAPS[b.couleur]||CAPS.Rouge;
+ return `<svg class="bimg" viewBox="0 0 60 200" aria-hidden="true"><path d="M24 4h12v52c0 8 14 14 14 30v104a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V86c0-16 14-22 14-30z" fill="${g}"/><rect x="23" y="2" width="14" height="32" rx="2" fill="${c}"/><rect x="15" y="88" width="4" height="96" rx="2" fill="#fff" opacity=".22"/><rect x="13" y="112" width="34" height="50" rx="2" fill="#f7f2e8"/><rect x="18" y="122" width="24" height="2" fill="${c}"/><rect x="20" y="150" width="20" height="1.5" fill="#b9ae98"/><text x="30" y="141" text-anchor="middle" font-size="9" font-family="Georgia,serif" fill="#3a2a20">${esc(b.millesime||'')}</text></svg>`;
+}
+const bottleImg=b=>b.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(b.photo)?`<img class="bimg" src="${b.photo}" alt="">`:b.photoUrl&&/^https:\/\//.test(b.photoUrl)?`<img class="bimg prod" src="${esc(b.photoUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:bottleSVG(b);
+function card(b,i){
+ const c=lastCote(b),g=gainOf(b),a=apogee(b),bues=view==='bues';
+ return `<button class="wc" style="--i:${Math.min(i|0,8)}" data-open="${esc(b.id)}"><div class="bd">
+  <div class="tile${LIGHT.has(b.couleur)?' light':''}" style="--c:${COL[b.couleur]||COL.Rouge};--rg:${regionOf(b).col}"><span class="yr">${esc(b.millesime||'NM')}</span>${(bues?(b.bues|0):(b.qte|0))>1?`<span class="qb">${bues?(b.bues|0):(b.qte|0)}</span>`:''}${bottleImg(b)}</div>
+  <div class="info">${b.domaine?`<small>${esc(b.domaine)}</small>`:''}<h3>${esc(b.nom)}</h3><p>${esc([...new Set([b.appellation,b.region].filter(Boolean))].join(', '))}</p>
+   <div class="pills"><span class="pill ${a?a.k:''}">${busy.has(b.id)?'<span class="spin"></span>Analyse…':a?esc(a.t):b.analyse?.mq?'Millésime '+esc(b.analyse.mq):'Pas encore analysé'}</span><span class="fmt"><i class="sw" style="--c:${COL[b.couleur]||COL.Rouge}"></i>${esc(b.couleur||'Rouge')} · ${esc((b.format||'75 cl').replace('Magnum ',''))}</span></div>
+  </div></div>
+  <div class="ft"><span>${b.cadeau?'<b class="giftb">Non achetée</b>':`Achat <b>${eur(b.prix)}</b>`}</span><span>Cote <b>${eur(c?.p)}</b>${g!=null?` <span class="${g>=0?'up':'down'}">${g>=0?'▲':'▼'} ${g===Infinity?'+'+eur(c.p):pct(g)}</span>`:''}</span></div>
+ </button>`;
+}
+function renderTop(){
+ const t=active().filter(b=>gainOf(b)!=null).sort((x,y)=>gainOf(y)-gainOf(x)).slice(0,3);
+ $('topList').innerHTML=t.length?`<div class="top3"><h3>Meilleures affaires</h3>${t.map(card).join('')}</div>`:'<p class="meta" style="margin-top:20px">Les cotes apparaissent ici après l\'analyse de vos bouteilles.</p>';
+}
+
+/* ---------- totaux ---------- */
+function countUp(el,to,f){const t0=performance.now(),st=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=f(to*e);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function renderKpis(anim){
+ const A=active();let n=0,ach=0,val=0,cot=0,gifts=0,giftV=0;
+ for(const b of A){const q=b.qte|0;n+=q;const c=lastCote(b),p=b.cadeau?0:(+b.prix||0);
+  if(b.cadeau)gifts+=q;ach+=p*q;
+  if(c?.p!=null){cot+=q;val+=c.p*q;if(b.cadeau)giftV+=c.p*q}else val+=p*q}
+ const valB=val,cotB=cot;
+ $('kBt').textContent=n;$('kAch').textContent=n?eur(ach):'—';$('kVal').textContent=n?eur(val):'—';
+ $('kValL').textContent=n?`valeur estimée (${cot}/${n} cotées)`:'valeur estimée';
+ const g=valB-ach;$('kGainLbl').textContent=gifts?`plus-value · dont ${gifts} non achetée${gifts>1?'s':''}${giftV?' ('+eur(giftV)+')':''}`:'plus-value';$('kGainBox').classList.toggle('neg',g<0);$('kGain').textContent=n&&cotB?(g>=0?'+':'')+eur(g).replace('-','−'):'—';
+ if(anim&&n){countUp($('kBt'),n,x=>Math.round(x));countUp($('kAch'),ach,eur);countUp($('kVal'),val,eur);if(cotB)countUp($('kGain'),g,x=>(g>=0?'+':'')+eur(x).replace('-','−'))}
+ const stale=A.filter(b=>daysSince(lastCote(b)?.d)>STALE_DAYS).length;
+ const r=$('refreshAll');
+ if(sample&&stale&&!runningAll){r.style.display='inline-block';r.textContent=`Actualiser les cotes (${stale})`}
+ else if(runningAll){r.style.display='inline-block';r.innerHTML='<span class="spin"></span>Actualisation en cours…'}
+ else r.style.display='none';
+}
+
+/* ---------- fiche bouteille ---------- */
+function spark(b){
+ const pts=(b.cotes||[]).filter(c=>c.p!=null);if(!pts.length)return'';
+ const vals=pts.map(c=>c.p).concat(b.prix?[+b.prix]:[]);let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<1){hi+=5;lo=Math.max(0,lo-5)}
+ const W=300,H=80,x=i=>pts.length<2?W/2:8+i*(W-16)/(pts.length-1),y=v=>H-8-(v-lo)/(hi-lo)*(H-16);
+ const line=pts.map((c,i)=>x(i).toFixed(1)+','+y(c.p).toFixed(1)).join(' ');
+ return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Évolution de la cote">${b.prix?`<line x1="0" x2="${W}" y1="${y(+b.prix)}" y2="${y(+b.prix)}" stroke="var(--gold)" stroke-dasharray="5 4" stroke-width="2" vector-effect="non-scaling-stroke"/>`:''}<polyline points="${line}" fill="none" stroke="var(--wine)" stroke-width="3" vector-effect="non-scaling-stroke"/>${pts.map((c,i)=>`<circle cx="${x(i)}" cy="${y(c.p)}" r="4" fill="var(--wine)"/>`).join('')}</svg>
+ <div class="hist"><span>${esc(new Date(pts[0].d+'T12:00').toLocaleDateString('fr-FR',{month:'short',year:'numeric'}))}</span>${b.prix?'<span style="color:var(--gold)">– – prix d\'achat</span>':''}<span>${esc(new Date(pts[pts.length-1].d+'T12:00').toLocaleDateString('fr-FR',{month:'short',year:'numeric'}))}</span></div>`;
+}
+function renderSheet(){
+ const b=bottles.find(x=>x.id===openId);
+ if(!b){$('ovB').classList.remove('open');return}
+ const c=lastCote(b),g=gainOf(b),a=b.analyse,ap=apogee(b),isBusy=busy.has(b.id);
+ const srcs=(b.sources||[]).filter(s=>/^https:\/\//.test(s.url||'')).slice(0,5);
+ let apo='';
+ if(a?.debut&&a?.fin){
+  const s=Math.min(a.debut,(+b.millesime||a.debut)),e=Math.max(a.fin,YEAR)+1,span=e-s||1;
+  const L=(a.debut-s)/span*100,Wd=(a.fin-a.debut+1)/span*100,N=Math.min(100,Math.max(0,(YEAR+.5-s)/span*100));
+  apo=`<div class="blk"><h3>Apogée : ${a.debut} – ${a.fin} ${ap?`<span class="badge ${ap.k}">${esc(ap.t)}</span>`:''}</h3>
+   <div class="apo"><i style="left:${L}%;width:${Wd}%"></i><em style="left:calc(${N}% - 2px)" title="Aujourd'hui"></em></div>
+   <div class="apoL"><span>${s}</span><span style="color:var(--gold)">▮ aujourd'hui</span><span>${e-1}</span></div>
+   ${a.garde?`<p style="margin:10px 0 0">${esc(a.garde)}</p>`:''}${a.service?`<p class="meta" style="margin-top:6px">Service : ${esc(a.service)}</p>`:''}</div>`;
+ }
+ const mq=a?.mq?`<div class="blk"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px">Millésime ${esc(b.millesime||'')} : ${esc(a.mq)} ${mqDots(a.mq)}</h3>${a.mqNote?`<p style="margin:0">${esc(a.mqNote)}</p>`:''}</div>`:'';
+ const acc=a?.accords?.length?`<div class="blk accb"><h3>Accords mets-vins</h3><div class="accs">${a.accords.map((x,i)=>`<div class="accc" style="--h:${(i*67+10)%360}"><div class="emo">${esc(foodEmoji(x))}</div><b>${esc(x.plat)}</b><span>${esc(x.pourquoi)}</span></div>`).join('')}</div></div>`:'';
+ const canAn=!!sample;
+ $('bSheet').innerHTML=`
+ <div class="shead"><div><div class="shimg" style="--rg:${regionOf(b).col}">${b.photo?bottleImg(b).replace('class="bimg"',''):bottleSVG(b).replace('class="bimg"','')}</div><h2>${esc(b.nom)} ${esc(b.millesime||'')}</h2><div class="meta">${esc([...new Set([b.domaine,b.appellation,b.region,b.couleur,b.nm?'Non millésimé':'',b.format].filter(Boolean))].join(' · '))}</div></div><button class="x" data-close aria-label="Fermer">×</button></div>
+ <div class="blk"><h3>Cote du marché</h3>
+  <div class="cmp"><div>${b.cadeau?'<b class="giftb">—</b><span>non achetée</span>':`<b>${eur(b.prix)}</b><span>prix d'achat</span>`}</div><div><b>${eur(c?.p)}</b><span>cote ${c?esc(new Date(c.d+'T12:00').toLocaleDateString('fr-FR')):'à calculer'}</span></div><div><b class="${g==null?'':g>=0?'up':'down'}">${g==null?'—':g===Infinity?'+'+eur(c.p):pct(g)}</b><span>${g==null?'':g===Infinity?'100 % de profit':g>=0?'bonne affaire':'payé au-dessus'}</span></div></div>
+  ${c?.min&&c?.max?`<p class="meta" style="text-align:center">Fourchette observée : ${eur(c.min)} – ${eur(c.max)} · fiabilité ${esc(c.conf||'?')}</p>`:''}
+  ${c?.note?`<p class="meta">${esc(c.note)}</p>`:''}
+  ${spark(b)}
+  ${srcs.length?`<div class="src">Sources : ${srcs.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre||s.url)}</a>`).join(' · ')}</div>`:''}
+  ${(b.cotes?.length||0)>1?`<p class="meta">${b.cotes.length} relevés de cote enregistrés.</p>`:''}
+ </div>
+ ${mq}${apo}${acc}
+ ${!a&&!isBusy&&canAn?'<p class="meta">Pas encore analysée : lancez l\'analyse pour obtenir les accords, l\'apogée et la cote.</p>':''}
+ ${!canAn?'<p class="meta">Analyse indisponible pour le moment. Réessayez plus tard.</p>':''}
+ ${b.notes?`<div class="blk"><h3>Notes</h3><p style="margin:0">${esc(b.notes)}</p></div>`:''}
+ <p class="meta">${b.qte|0} en cave${b.bues?` · ${b.bues} bue${b.bues>1?'s':''}`:''}${b.date?` · achetée le ${esc(new Date(b.date+'T12:00').toLocaleDateString('fr-FR'))}`:''}</p>
+${canAn?`<button class="btn wide" data-act="analyse" ${isBusy?'disabled':''}>${isBusy?'<span class="spin"></span>Recherche en cours…':a?'Actualiser la cote':'Analyser ce vin'}</button>`:''}
+ <div class="agrid">
+  ${(b.qte|0)>0?'<button class="act" data-act="drink"><i>🍷</i>Déboucher</button>':''}
+  <button class="act" data-act="add1"><i>＋</i>Ajouter 1</button>
+  <button class="act" data-act="edit"><i>✎</i>Modifier</button>
+  <button class="act" data-act="newphoto"><i>◐</i>Autre photo</button>
+  ${canAn&&a&&!isBusy?'<button class="act" data-act="full"><i>↻</i>Refaire l\'analyse</button>':''}
+ </div>
+ <div class="delrow"><button class="del" data-act="del">Supprimer cette bouteille</button></div>
+ </div>`;
+ $('ovB').classList.add('open');
+}
+
+/* ---------- analyse par Claude ---------- */
+async function analyse(id,full){
+ if(!sample||busy.has(id))return false;
+ let b=bottles.find(x=>x.id===id);if(!b)return false;
+ busy.add(id);render();
+ const desc=[b.domaine,b.nom,b.appellation,b.region,b.couleur,b.millesime?'millésime '+b.millesime:'non millésimé',b.format||'75 cl'].filter(Boolean).join(', ');
+ const prompt=`Tu es sommelier et spécialiste du marché du vin en France. Le vin : ${desc}.
+${canSearch?"Cherche sur le web le prix de vente actuel de CE vin et de CE millésime précis, dans ce format (cavistes en ligne, iDealwine, Wine-Searcher, Vivino, enchères). Retiens un prix médian réaliste en euros, TTC, à l'unité.":"Donne ta meilleure estimation du prix de marché actuel en euros, à l'unité."}
+Réponds uniquement par un objet JSON, sans texte autour :
+{"prix_marche": nombre ou null, "min": nombre ou null, "max": nombre ou null, "confiance": "faible" | "moyenne" | "élevée", "note_prix": "une phrase courte : sur quoi repose cette cote", "producteur": "nom du domaine ou de la maison qui produit ce vin, ou null", "lat": latitude GPS du domaine ou château (nombre), "lon": longitude GPS (nombre), "lieu": "commune du domaine"${full?`, "apogee_debut": année (entier), "apogee_fin": année (entier), "garde": "une ou deux phrases sur l'évolution du vin et quand l'ouvrir", "millesime_qualite": "médiocre" | "moyen" | "bon" | "très bon" | "exceptionnel" (qualité de ce millésime pour CE vin, son appellation et son terroir, d'après les guides et critiques), "millesime_note": "une ou deux phrases : météo de l'année dans cette région, ce que ça donne pour ce vin", "service": "température de service et carafage, en une phrase", "accords": [{"plat": "nom du plat", "pourquoi": "raison courte", "emoji": "un seul emoji de nourriture qui illustre le plat"}] (5 accords variés, du quotidien au festif, adaptés à ce vin précis)`:''}, "sources": [{"titre": "...", "url": "https://..."}]}`;
+ try{
+  const r=await sample.json(prompt,{webSearch:canSearch,modelTier:'default'});
+  b=bottles.find(x=>x.id===id);if(!b)return false;
+  b={...b,cotes:[...(b.cotes||[])]};
+  const p=Number(r?.prix_marche);
+  if(isFinite(p)&&p>0){
+   const e={d:today(),p:Math.round(p*100)/100,min:+r.min||null,max:+r.max||null,conf:String(r.confiance||''),note:String(r.note_prix||'').slice(0,300)};
+   if(b.cotes.length&&b.cotes[b.cotes.length-1].d===e.d)b.cotes[b.cotes.length-1]=e;else b.cotes.push(e);
+  }else toast('Aucun prix fiable trouvé pour ce vin');
+  {const la=+r?.lat,lo=+r?.lon;if(isFinite(la)&&isFinite(lo)&&la&&lo&&Math.abs(la)<=90&&Math.abs(lo)<=180)b.geo={lat:Math.round(la*1e4)/1e4,lon:Math.round(lo*1e4)/1e4,lieu:String(r.lieu||'').slice(0,60)}}
+  if(!b.domaine&&r?.producteur&&norm(r.producteur)!==norm(b.nom))b.domaine=String(r.producteur).slice(0,100);
+  if(Array.isArray(r?.sources))b.sources=r.sources.filter(s=>/^https:\/\//.test(s?.url||'')).slice(0,5).map(s=>({titre:String(s.titre||'').slice(0,120),url:String(s.url)}));
+  if(full){
+   const d=parseInt(r?.apogee_debut),f=parseInt(r?.apogee_fin);
+   b.analyse={debut:d>1900?d:null,fin:f>1900?f:null,garde:String(r?.garde||'').slice(0,500),mq:MQ.includes(String(r?.millesime_qualite||'').toLowerCase())?String(r.millesime_qualite).toLowerCase():null,mqNote:String(r?.millesime_note||'').slice(0,500),service:String(r?.service||'').slice(0,200),
+    accords:(Array.isArray(r?.accords)?r.accords:[]).slice(0,6).map(x=>({plat:String(x?.plat||'').slice(0,100),pourquoi:String(x?.pourquoi||'').slice(0,200),emoji:String(x?.emoji||'').slice(0,8)})).filter(x=>x.plat)};
+  }
+  busy.delete(id);save(b);return true;
+ }catch(e){
+  busy.delete(id);render();
+  if(e?.code==='not_granted'){sample=null;render();toast('Analyse non autorisée')}
+  else if(e?.code==='rate_limited'){toast('Limite atteinte, réessayez plus tard');return 'stop'}
+  else toast('Analyse impossible pour le moment');
+  return false;
+ }
+}
+async function refreshAll(){
+ if(runningAll||!sample)return;runningAll=true;render();
+ const ids=active().filter(b=>daysSince(lastCote(b)?.d)>STALE_DAYS).map(b=>b.id);let done=0;
+ for(const id of ids){
+  setStatus(`Actualisation ${done+1}/${ids.length}…`);
+  const b=bottles.find(x=>x.id===id);
+  const r=await analyse(id,!b?.analyse);
+  if(r==='stop'||!sample)break;done++;
+ }
+ runningAll=false;setStatus(`${done} cote${done>1?'s':''} actualisée${done>1?'s':''}`);render();
+}
+
+/* ---------- formulaire ---------- */
+let editId=null,preferCell=null;
+const F=['nom','domaine','appellation','region','couleur','millesime','qte','prix','date','format','notes'];
+function openForm(b,cell){
+ editId=b?.id||null;preferCell=cell??null;document.querySelectorAll('#form .bad,#form .badl').forEach(e=>{e.classList.remove('bad','badl');e.removeAttribute('aria-invalid')});$('f-cadeau').checked=!!b?.cadeau;colTouched=!!b;setNM(!!b?.nm,false);formPhoto=b?.photo||null;showPrev();$('check').hidden=true;hideSugg();checkedSig=null;
+ $('fTitle').textContent=b?'Modifier la bouteille':'Nouvelle bouteille';
+ $('fSave').textContent=b?'Enregistrer':'Ajouter à la cave';
+ for(const k of F){const el=$('f-'+k);el.value=b?(b[k]??''):(k==='qte'?1:k==='couleur'?'Rouge':k==='format'?'75 cl':k==='date'?today():'')}
+ syncGift();
+ $('ovB').classList.remove('open');$('ovForm').classList.add('open');setTimeout(()=>$('f-nom').focus(),50);
+}
+/* photo */
+let formPhoto=null;
+function showPrev(){
+ const v={couleur:$('f-couleur').value,millesime:$('f-millesime').value};
+ $('pPrev').innerHTML=formPhoto?`<img src="${formPhoto}" alt="Photo de la bouteille">`:bottleSVG(v).replace('class="bimg"','');
+ $('pDel').hidden=!formPhoto;$('pPick').textContent=formPhoto?'Changer la photo':'Photo de la bouteille';
+}
+$('pPick').addEventListener('click',()=>$('f-photo').click());
+$('pDel').addEventListener('click',()=>{formPhoto=null;showPrev()});
+let colTouched=false;
+$('f-couleur').addEventListener('change',e=>{if(e.isTrusted)colTouched=true;showPrev()});
+$('f-photo').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];e.target.value='';if(!f)return;
+ try{
+  const bmp=await createImageBitmap(f,{imageOrientation:'from-image'});
+  const k=Math.min(1,520/bmp.height,400/bmp.width),cv=document.createElement('canvas');
+  cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  let q=.82,u=cv.toDataURL('image/jpeg',q);while(u.length>180000&&q>.4){q-=.1;u=cv.toDataURL('image/jpeg',q)}
+  formPhoto=u;showPrev();
+ }catch(err){toast('Impossible de lire cette photo')}
+});
+
+/* champs invalides en rouge */
+const NOPROD={"chateau d yquem":[1910,1915,1930,1951,1952,1964,1972,1974,1992,2012],"yquem":[1910,1915,1930,1951,1952,1964,1972,1974,1992,2012]};
+function noProd(v){const k=norm(v.nom).replace(/^chateau /,'chateau ');const l=NOPROD[k]||NOPROD[k.replace(/^chateau d /,'')];return !!(l&&v.millesime&&l.includes(v.millesime))}
+function badFields(v){
+ const b=[];
+ if(!v.nom)b.push('nom');
+ if(!v.nm&&v.millesime!=null&&(isNaN(v.millesime)||v.millesime<1700||v.millesime>YEAR||noProd(v)))b.push('millesime');
+ if(!v.cadeau&&v.prix!=null&&(isNaN(v.prix)||v.prix<=0||v.prix>50000))b.push('prix');
+ if(!(v.qte>=1&&v.qte<=500))b.push('qte');
+ if(v.date&&v.date>today())b.push('date');
+ return b;
+}
+function markBad(list){
+ document.querySelectorAll('#form .bad').forEach(e=>{if(!list.includes(e.id.replace('f-','')))e.classList.remove('bad')});
+ for(const k of list){const e=$('f-'+k);if(!e)continue;e.classList.remove('bad');void e.offsetWidth;e.classList.add('bad');e.setAttribute('aria-invalid','true');e.closest('label')?.classList.add('badl')}
+ const f=$('f-'+list[0]);if(f){f.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>f.focus({preventScroll:true}),250)}
+}
+document.getElementById('form').addEventListener('input',e=>{const el=e.target;if(!el.classList.contains('bad'))return;const k=el.id.replace('f-','');if(!badFields(readForm()).includes(k)){el.classList.remove('bad');el.removeAttribute('aria-invalid');el.closest('label')?.classList.remove('badl')}});
+
+/* bouteille offerte */
+function syncGift(){const on=$('f-cadeau').checked;$('prixWrap').hidden=on;$('giftTag').hidden=!on;if(on)$('f-prix').value=''}
+$('f-cadeau').addEventListener('change',syncGift);
+
+/* non millésimé */
+let formNM=false,nmAuto=false;
+function setNM(on,auto){formNM=on;nmAuto=on&&auto;$('millWrap').hidden=on;$('nmBox').hidden=!on;if(on)$('f-millesime').value=''}
+$('nmSet').addEventListener('click',()=>setNM(true,false));
+$('nmUndo').addEventListener('click',()=>{setNM(false,false);$('f-millesime').focus()});
+function autoNM(q){
+ const nq=norm(q);if(!nq)return;
+ const hit=LEARN.concat(CAT).find(e=>idx(e)._nn===nq);
+ if(hit?.nm&&!formNM)setNM(true,true);
+ else if(nmAuto&&!hit?.nm)setNM(false,false);
+}
+
+/* suggestions pendant la saisie : instantanées (catalogue + cave + mémoire), puis complétées par Claude en direct */
+const CC={R:'Rouge',B:'Blanc',Ro:'Rosé',E:'Effervescent',L:'Liquoreux'};
+const CAT=`Château Lafite Rothschild||Pauillac|Bordeaux|R
+Château Latour||Pauillac|Bordeaux|R
+Château Margaux||Margaux|Bordeaux|R
+Château Haut-Brion||Pessac-Léognan|Bordeaux|R
+Château Mouton Rothschild||Pauillac|Bordeaux|R
+Château Rauzan-Ségla||Margaux|Bordeaux|R
+Château Rauzan-Gassies||Margaux|Bordeaux|R
+Château Léoville Las Cases||Saint-Julien|Bordeaux|R
+Château Léoville Poyferré||Saint-Julien|Bordeaux|R
+Château Léoville Barton||Saint-Julien|Bordeaux|R
+Château Durfort-Vivens||Margaux|Bordeaux|R
+Château Gruaud Larose||Saint-Julien|Bordeaux|R
+Château Lascombes||Margaux|Bordeaux|R
+Château Brane-Cantenac||Margaux|Bordeaux|R
+Château Pichon Baron||Pauillac|Bordeaux|R
+Château Pichon Longueville Comtesse de Lalande||Pauillac|Bordeaux|R
+Château Ducru-Beaucaillou||Saint-Julien|Bordeaux|R
+Château Cos d'Estournel||Saint-Estèphe|Bordeaux|R
+Château Montrose||Saint-Estèphe|Bordeaux|R
+Château Kirwan||Margaux|Bordeaux|R
+Château d'Issan||Margaux|Bordeaux|R
+Château Lagrange||Saint-Julien|Bordeaux|R
+Château Langoa Barton||Saint-Julien|Bordeaux|R
+Château Giscours||Margaux|Bordeaux|R
+Château Malescot St. Exupéry||Margaux|Bordeaux|R
+Château Boyd-Cantenac||Margaux|Bordeaux|R
+Château Cantenac Brown||Margaux|Bordeaux|R
+Château Palmer||Margaux|Bordeaux|R
+Château La Lagune||Haut-Médoc|Bordeaux|R
+Château Desmirail||Margaux|Bordeaux|R
+Château Calon-Ségur||Saint-Estèphe|Bordeaux|R
+Château Ferrière||Margaux|Bordeaux|R
+Château Marquis d'Alesme||Margaux|Bordeaux|R
+Château Saint-Pierre||Saint-Julien|Bordeaux|R
+Château Talbot||Saint-Julien|Bordeaux|R
+Connétable de Talbot|Château Talbot|Saint-Julien|Bordeaux|R
+Château Branaire-Ducru||Saint-Julien|Bordeaux|R
+Château Duhart-Milon||Pauillac|Bordeaux|R
+Château Pouget||Margaux|Bordeaux|R
+Château La Tour Carnet||Haut-Médoc|Bordeaux|R
+Château Lafon-Rochet||Saint-Estèphe|Bordeaux|R
+Château Beychevelle||Saint-Julien|Bordeaux|R
+Château Prieuré-Lichine||Margaux|Bordeaux|R
+Château Marquis de Terme||Margaux|Bordeaux|R
+Château Pontet-Canet||Pauillac|Bordeaux|R
+Château Batailley||Pauillac|Bordeaux|R
+Château Haut-Batailley||Pauillac|Bordeaux|R
+Château Grand-Puy-Lacoste||Pauillac|Bordeaux|R
+Château Grand-Puy Ducasse||Pauillac|Bordeaux|R
+Château Lynch-Bages||Pauillac|Bordeaux|R
+Château Lynch-Moussas||Pauillac|Bordeaux|R
+Château Dauzac||Margaux|Bordeaux|R
+Château d'Armailhac||Pauillac|Bordeaux|R
+Château du Tertre||Margaux|Bordeaux|R
+Château Haut-Bages Libéral||Pauillac|Bordeaux|R
+Château Pédesclaux||Pauillac|Bordeaux|R
+Château Belgrave||Haut-Médoc|Bordeaux|R
+Château de Camensac||Haut-Médoc|Bordeaux|R
+Château Cos Labory||Saint-Estèphe|Bordeaux|R
+Château Clerc Milon||Pauillac|Bordeaux|R
+Château Croizet-Bages||Pauillac|Bordeaux|R
+Château Cantemerle||Haut-Médoc|Bordeaux|R
+Les Forts de Latour|Château Latour|Pauillac|Bordeaux|R
+Pavillon Rouge du Château Margaux|Château Margaux|Margaux|Bordeaux|R
+Pavillon Blanc du Château Margaux|Château Margaux|Bordeaux|Bordeaux|B
+Carruades de Lafite|Château Lafite Rothschild|Pauillac|Bordeaux|R
+Le Petit Mouton|Château Mouton Rothschild|Pauillac|Bordeaux|R
+Clos du Marquis|Château Léoville Las Cases|Saint-Julien|Bordeaux|R
+Château Sociando-Mallet||Haut-Médoc|Bordeaux|R
+Château Phélan Ségur||Saint-Estèphe|Bordeaux|R
+Château Les Ormes de Pez||Saint-Estèphe|Bordeaux|R
+Château de Pez||Saint-Estèphe|Bordeaux|R
+Château Meyney||Saint-Estèphe|Bordeaux|R
+Château Gloria||Saint-Julien|Bordeaux|R
+Château Chasse-Spleen||Moulis-en-Médoc|Bordeaux|R
+Château Poujeaux||Moulis-en-Médoc|Bordeaux|R
+Château Potensac||Médoc|Bordeaux|R
+Château Siran||Margaux|Bordeaux|R
+Château d'Angludet||Margaux|Bordeaux|R
+Château Labégorce||Margaux|Bordeaux|R
+Château Fourcas Hosten||Listrac-Médoc|Bordeaux|R
+Château Clarke||Listrac-Médoc|Bordeaux|R
+Château La Mission Haut-Brion||Pessac-Léognan|Bordeaux|R
+Château Pape Clément||Pessac-Léognan|Bordeaux|R
+Château Smith Haut Lafitte||Pessac-Léognan|Bordeaux|R
+Domaine de Chevalier||Pessac-Léognan|Bordeaux|R
+Château Haut-Bailly||Pessac-Léognan|Bordeaux|R
+Château Malartic-Lagravière||Pessac-Léognan|Bordeaux|R
+Château Carbonnieux||Pessac-Léognan|Bordeaux|B
+Château de Fieuzal||Pessac-Léognan|Bordeaux|R
+Château Larrivet Haut-Brion||Pessac-Léognan|Bordeaux|R
+Château Olivier||Pessac-Léognan|Bordeaux|R
+Château Latour-Martillac||Pessac-Léognan|Bordeaux|R
+Petrus||Pomerol|Bordeaux|R
+Château Lafleur||Pomerol|Bordeaux|R
+Château Le Pin||Pomerol|Bordeaux|R
+Vieux Château Certan||Pomerol|Bordeaux|R
+Château L'Évangile||Pomerol|Bordeaux|R
+Château La Conseillante||Pomerol|Bordeaux|R
+Château Trotanoy||Pomerol|Bordeaux|R
+Château Clinet||Pomerol|Bordeaux|R
+Château Gazin||Pomerol|Bordeaux|R
+Château Nenin||Pomerol|Bordeaux|R
+Château Beauregard||Pomerol|Bordeaux|R
+Château La Fleur-Pétrus||Pomerol|Bordeaux|R
+Château Le Gay||Pomerol|Bordeaux|R
+Château Petit-Village||Pomerol|Bordeaux|R
+Château Cheval Blanc||Saint-Émilion Grand Cru|Bordeaux|R
+Château Ausone||Saint-Émilion Grand Cru|Bordeaux|R
+Château Angélus||Saint-Émilion Grand Cru|Bordeaux|R
+Château Pavie||Saint-Émilion Grand Cru|Bordeaux|R
+Château Figeac||Saint-Émilion Grand Cru|Bordeaux|R
+Château Canon||Saint-Émilion Grand Cru|Bordeaux|R
+Château Belair-Monange||Saint-Émilion Grand Cru|Bordeaux|R
+Château Troplong Mondot||Saint-Émilion Grand Cru|Bordeaux|R
+Château Valandraud||Saint-Émilion Grand Cru|Bordeaux|R
+Château Larcis Ducasse||Saint-Émilion Grand Cru|Bordeaux|R
+Château Pavie Macquin||Saint-Émilion Grand Cru|Bordeaux|R
+Château Canon-la-Gaffelière||Saint-Émilion Grand Cru|Bordeaux|R
+Clos Fourtet||Saint-Émilion Grand Cru|Bordeaux|R
+Château La Mondotte||Saint-Émilion Grand Cru|Bordeaux|R
+Château Quintus||Saint-Émilion Grand Cru|Bordeaux|R
+Le Dragon de Quintus|Château Quintus|Saint-Émilion Grand Cru|Bordeaux|R
+Château Trottevieille||Saint-Émilion Grand Cru|Bordeaux|R
+Château Grand Mayne||Saint-Émilion Grand Cru|Bordeaux|R
+Château La Gaffelière||Saint-Émilion Grand Cru|Bordeaux|R
+Château Tertre Rôtebœuf||Saint-Émilion Grand Cru|Bordeaux|R
+Château Fombrauge||Saint-Émilion Grand Cru|Bordeaux|R
+Château Monbousquet||Saint-Émilion Grand Cru|Bordeaux|R
+Château Soutard||Saint-Émilion Grand Cru|Bordeaux|R
+Château Larmande||Saint-Émilion Grand Cru|Bordeaux|R
+Château d'Yquem||Sauternes|Bordeaux|L
+Château Climens||Barsac|Bordeaux|L
+Château Coutet||Barsac|Bordeaux|L
+Château Suduiraut||Sauternes|Bordeaux|L
+Château Rieussec||Sauternes|Bordeaux|L
+Château Guiraud||Sauternes|Bordeaux|L
+Château La Tour Blanche||Sauternes|Bordeaux|L
+Château Lafaurie-Peyraguey||Sauternes|Bordeaux|L
+Château de Fargues||Sauternes|Bordeaux|L
+Gevrey-Chambertin||Gevrey-Chambertin|Bourgogne|R
+Chambolle-Musigny||Chambolle-Musigny|Bourgogne|R
+Morey-Saint-Denis||Morey-Saint-Denis|Bourgogne|R
+Vosne-Romanée||Vosne-Romanée|Bourgogne|R
+Nuits-Saint-Georges||Nuits-Saint-Georges|Bourgogne|R
+Clos de Vougeot||Clos de Vougeot Grand Cru|Bourgogne|R
+Chambertin||Chambertin Grand Cru|Bourgogne|R
+Chambertin-Clos de Bèze||Chambertin-Clos de Bèze Grand Cru|Bourgogne|R
+Charmes-Chambertin||Charmes-Chambertin Grand Cru|Bourgogne|R
+Clos de la Roche||Clos de la Roche Grand Cru|Bourgogne|R
+Bonnes-Mares||Bonnes-Mares Grand Cru|Bourgogne|R
+Musigny||Musigny Grand Cru|Bourgogne|R
+Richebourg||Richebourg Grand Cru|Bourgogne|R
+Romanée-Saint-Vivant||Romanée-Saint-Vivant Grand Cru|Bourgogne|R
+Échezeaux||Échezeaux Grand Cru|Bourgogne|R
+Grands-Échezeaux||Grands-Échezeaux Grand Cru|Bourgogne|R
+La Tâche|Domaine de la Romanée-Conti|La Tâche Grand Cru|Bourgogne|R
+Romanée-Conti|Domaine de la Romanée-Conti|Romanée-Conti Grand Cru|Bourgogne|R
+Corton||Corton Grand Cru|Bourgogne|R
+Aloxe-Corton||Aloxe-Corton|Bourgogne|R
+Savigny-lès-Beaune||Savigny-lès-Beaune|Bourgogne|R
+Beaune Premier Cru||Beaune Premier Cru|Bourgogne|R
+Pommard||Pommard|Bourgogne|R
+Volnay||Volnay|Bourgogne|R
+Santenay||Santenay|Bourgogne|R
+Marsannay||Marsannay|Bourgogne|R
+Fixin||Fixin|Bourgogne|R
+Mercurey||Mercurey|Bourgogne|R
+Givry||Givry|Bourgogne|R
+Bourgogne Pinot Noir||Bourgogne|Bourgogne|R
+Côte de Nuits-Villages||Côte de Nuits-Villages|Bourgogne|R
+Hautes-Côtes de Nuits||Bourgogne Hautes-Côtes de Nuits|Bourgogne|R
+Chablis||Chablis|Bourgogne|B
+Chablis Premier Cru||Chablis Premier Cru|Bourgogne|B
+Chablis Grand Cru||Chablis Grand Cru|Bourgogne|B
+Petit Chablis||Petit Chablis|Bourgogne|B
+Meursault||Meursault|Bourgogne|B
+Puligny-Montrachet||Puligny-Montrachet|Bourgogne|B
+Chassagne-Montrachet||Chassagne-Montrachet|Bourgogne|B
+Montrachet||Montrachet Grand Cru|Bourgogne|B
+Bâtard-Montrachet||Bâtard-Montrachet Grand Cru|Bourgogne|B
+Chevalier-Montrachet||Chevalier-Montrachet Grand Cru|Bourgogne|B
+Corton-Charlemagne||Corton-Charlemagne Grand Cru|Bourgogne|B
+Saint-Aubin||Saint-Aubin|Bourgogne|B
+Pouilly-Fuissé||Pouilly-Fuissé|Bourgogne|B
+Saint-Véran||Saint-Véran|Bourgogne|B
+Mâcon-Villages||Mâcon-Villages|Bourgogne|B
+Viré-Clessé||Viré-Clessé|Bourgogne|B
+Rully||Rully|Bourgogne|B
+Bourgogne Aligoté||Bourgogne Aligoté|Bourgogne|B
+Bourgogne Chardonnay||Bourgogne|Bourgogne|B
+Crémant de Bourgogne||Crémant de Bourgogne|Bourgogne|E
+Domaine de la Romanée-Conti|||Bourgogne|R
+Domaine Leroy|||Bourgogne|R
+Domaine Armand Rousseau||Gevrey-Chambertin|Bourgogne|R
+Domaine Comte Georges de Vogüé||Chambolle-Musigny|Bourgogne|R
+Domaine Dujac||Morey-Saint-Denis|Bourgogne|R
+Domaine Méo-Camuzet||Vosne-Romanée|Bourgogne|R
+Domaine Leflaive||Puligny-Montrachet|Bourgogne|B
+Domaine Coche-Dury||Meursault|Bourgogne|B
+Domaine Roulot||Meursault|Bourgogne|B
+Domaine William Fèvre||Chablis|Bourgogne|B
+Domaine Raveneau||Chablis|Bourgogne|B
+Joseph Drouhin|||Bourgogne|
+Louis Jadot|||Bourgogne|
+Bouchard Père & Fils|||Bourgogne|
+Domaine Faiveley|||Bourgogne|
+Morgon||Morgon|Beaujolais|R
+Moulin-à-Vent||Moulin-à-Vent|Beaujolais|R
+Fleurie||Fleurie|Beaujolais|R
+Brouilly||Brouilly|Beaujolais|R
+Côte de Brouilly||Côte de Brouilly|Beaujolais|R
+Juliénas||Juliénas|Beaujolais|R
+Chénas||Chénas|Beaujolais|R
+Saint-Amour||Saint-Amour|Beaujolais|R
+Chiroubles||Chiroubles|Beaujolais|R
+Régnié||Régnié|Beaujolais|R
+Beaujolais-Villages||Beaujolais-Villages|Beaujolais|R
+Châteauneuf-du-Pape||Châteauneuf-du-Pape|Vallée du Rhône|R
+Châteauneuf-du-Pape Blanc||Châteauneuf-du-Pape|Vallée du Rhône|B
+Château Rayas||Châteauneuf-du-Pape|Vallée du Rhône|R
+Château de Beaucastel||Châteauneuf-du-Pape|Vallée du Rhône|R
+Clos des Papes||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine du Vieux Télégraphe||Châteauneuf-du-Pape|Vallée du Rhône|R
+Château La Nerthe||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine de la Janasse||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine du Pégau||Châteauneuf-du-Pape|Vallée du Rhône|R
+Hermitage||Hermitage|Vallée du Rhône|R
+Hermitage La Chapelle|Paul Jaboulet Aîné|Hermitage|Vallée du Rhône|R
+Hermitage|Domaine Jean-Louis Chave|Hermitage|Vallée du Rhône|R
+Crozes-Hermitage||Crozes-Hermitage|Vallée du Rhône|R
+Saint-Joseph||Saint-Joseph|Vallée du Rhône|R
+Cornas||Cornas|Vallée du Rhône|R
+Cornas|Domaine Auguste Clape|Cornas|Vallée du Rhône|R
+Côte-Rôtie||Côte-Rôtie|Vallée du Rhône|R
+La Mouline|E. Guigal|Côte-Rôtie|Vallée du Rhône|R
+La Landonne|E. Guigal|Côte-Rôtie|Vallée du Rhône|R
+La Turque|E. Guigal|Côte-Rôtie|Vallée du Rhône|R
+Côte-Rôtie Brune et Blonde|E. Guigal|Côte-Rôtie|Vallée du Rhône|R
+M. Chapoutier||Hermitage|Vallée du Rhône|R
+Condrieu||Condrieu|Vallée du Rhône|B
+Château-Grillet||Château-Grillet|Vallée du Rhône|B
+Gigondas||Gigondas|Vallée du Rhône|R
+Vacqueyras||Vacqueyras|Vallée du Rhône|R
+Rasteau||Rasteau|Vallée du Rhône|R
+Lirac||Lirac|Vallée du Rhône|R
+Tavel||Tavel|Vallée du Rhône|Ro
+Côtes du Rhône||Côtes du Rhône|Vallée du Rhône|R
+Côtes du Rhône Villages||Côtes du Rhône Villages|Vallée du Rhône|R
+Cairanne||Cairanne|Vallée du Rhône|R
+Vinsobres||Vinsobres|Vallée du Rhône|R
+Muscat de Beaumes-de-Venise||Muscat de Beaumes-de-Venise|Vallée du Rhône|L
+Sancerre||Sancerre|Val de Loire|B
+Sancerre Rouge||Sancerre|Val de Loire|R
+Pouilly-Fumé||Pouilly-Fumé|Val de Loire|B
+Silex|Didier Dagueneau|Pouilly-Fumé|Val de Loire|B
+Vouvray||Vouvray|Val de Loire|B
+Domaine Huet||Vouvray|Val de Loire|B
+Savennières||Savennières|Val de Loire|B
+Muscadet Sèvre et Maine||Muscadet Sèvre et Maine|Val de Loire|B
+Chinon||Chinon|Val de Loire|R
+Bourgueil||Bourgueil|Val de Loire|R
+Saint-Nicolas-de-Bourgueil||Saint-Nicolas-de-Bourgueil|Val de Loire|R
+Saumur-Champigny||Saumur-Champigny|Val de Loire|R
+Clos Rougeard||Saumur-Champigny|Val de Loire|R
+Anjou Rouge||Anjou|Val de Loire|R
+Rosé d'Anjou||Rosé d'Anjou|Val de Loire|Ro
+Coteaux du Layon||Coteaux du Layon|Val de Loire|L
+Quarts de Chaume||Quarts de Chaume|Val de Loire|L
+Bonnezeaux||Bonnezeaux|Val de Loire|L
+Menetou-Salon||Menetou-Salon|Val de Loire|B
+Quincy||Quincy|Val de Loire|B
+Reuilly||Reuilly|Val de Loire|B
+Montlouis-sur-Loire||Montlouis-sur-Loire|Val de Loire|B
+Crémant de Loire||Crémant de Loire|Val de Loire|E
+Alsace Riesling||Alsace|Alsace|B
+Alsace Gewurztraminer||Alsace|Alsace|B
+Alsace Pinot Gris||Alsace|Alsace|B
+Alsace Sylvaner||Alsace|Alsace|B
+Alsace Muscat||Alsace|Alsace|B
+Alsace Pinot Noir||Alsace|Alsace|R
+Crémant d'Alsace||Crémant d'Alsace|Alsace|E
+Clos Sainte Hune|Trimbach|Alsace|Alsace|B
+Trimbach||Alsace|Alsace|B
+Domaine Zind-Humbrecht||Alsace|Alsace|B
+Domaine Weinbach||Alsace|Alsace|B
+Hugel||Alsace|Alsace|B
+Dom Pérignon|Moët & Chandon|Champagne|Champagne|E
+Moët & Chandon Brut Impérial|Moët & Chandon|Champagne|Champagne|E|NM
+Veuve Clicquot Brut Carte Jaune|Veuve Clicquot|Champagne|Champagne|E|NM
+La Grande Dame|Veuve Clicquot|Champagne|Champagne|E
+Krug Grande Cuvée|Krug|Champagne|Champagne|E|NM
+Bollinger Special Cuvée|Bollinger|Champagne|Champagne|E|NM
+Bollinger La Grande Année|Bollinger|Champagne|Champagne|E
+Louis Roederer Collection|Louis Roederer|Champagne|Champagne|E|NM
+Cristal|Louis Roederer|Champagne|Champagne|E
+Ruinart Blanc de Blancs|Ruinart|Champagne|Champagne|E|NM
+Dom Ruinart|Ruinart|Champagne|Champagne|E
+Taittinger Brut Réserve|Taittinger|Champagne|Champagne|E|NM
+Comtes de Champagne|Taittinger|Champagne|Champagne|E
+Pol Roger Brut Réserve|Pol Roger|Champagne|Champagne|E|NM
+Cuvée Sir Winston Churchill|Pol Roger|Champagne|Champagne|E
+Laurent-Perrier La Cuvée|Laurent-Perrier|Champagne|Champagne|E|NM
+Laurent-Perrier Cuvée Rosé|Laurent-Perrier|Champagne|Champagne|E|NM
+Billecart-Salmon Brut Réserve|Billecart-Salmon|Champagne|Champagne|E|NM
+Billecart-Salmon Brut Rosé|Billecart-Salmon|Champagne|Champagne|E|NM
+Salon Blanc de Blancs|Salon|Champagne|Champagne|E
+Jacques Selosse|Jacques Selosse|Champagne|Champagne|E|NM
+Egly-Ouriet|Egly-Ouriet|Champagne|Champagne|E|NM
+Gosset Grande Réserve|Gosset|Champagne|Champagne|E|NM
+Deutz Brut Classic|Deutz|Champagne|Champagne|E|NM
+Charles Heidsieck Brut Réserve|Charles Heidsieck|Champagne|Champagne|E|NM
+Piper-Heidsieck Brut|Piper-Heidsieck|Champagne|Champagne|E|NM
+Perrier-Jouët Belle Epoque|Perrier-Jouët|Champagne|Champagne|E
+Mumm Cordon Rouge|Mumm|Champagne|Champagne|E|NM
+Lanson Le Black Label|Lanson|Champagne|Champagne|E|NM
+Nicolas Feuillatte Réserve Exclusive|Nicolas Feuillatte|Champagne|Champagne|E|NM
+Clos des Goisses|Philipponnat|Champagne|Champagne|E
+Drappier Carte d'Or|Drappier|Champagne|Champagne|E|NM
+Henriot Brut Souverain|Henriot|Champagne|Champagne|E|NM
+Jacquesson|Jacquesson|Champagne|Champagne|E|NM
+Whispering Angel|Château d'Esclans|Côtes de Provence|Provence|Ro
+Garrus|Château d'Esclans|Côtes de Provence|Provence|Ro
+Miraval||Côtes de Provence|Provence|Ro
+Château de Selle|Domaine Ott|Côtes de Provence|Provence|Ro
+Minuty Prestige|Château Minuty|Côtes de Provence|Provence|Ro
+Bandol||Bandol|Provence|R
+Domaine Tempier||Bandol|Provence|R
+Château de Pibarnon||Bandol|Provence|R
+Château Simone||Palette|Provence|R
+Mas de Daumas Gassac||Pays d'Hérault|Languedoc|R
+Domaine de la Grange des Pères||Pays d'Hérault|Languedoc|R
+Pic Saint-Loup||Pic Saint-Loup|Languedoc|R
+Faugères||Faugères|Languedoc|R
+Saint-Chinian||Saint-Chinian|Languedoc|R
+Minervois||Minervois|Languedoc|R
+Corbières||Corbières|Languedoc|R
+Fitou||Fitou|Languedoc|R
+Banyuls||Banyuls|Roussillon|L
+Maury||Maury|Roussillon|L
+Madiran||Madiran|Sud-Ouest|R
+Château Montus||Madiran|Sud-Ouest|R
+Cahors||Cahors|Sud-Ouest|R
+Jurançon||Jurançon|Sud-Ouest|L
+Bergerac||Bergerac|Sud-Ouest|R
+Monbazillac||Monbazillac|Sud-Ouest|L
+Gaillac||Gaillac|Sud-Ouest|R
+Irouléguy||Irouléguy|Sud-Ouest|R
+Vin Jaune||Côtes du Jura|Jura|B
+Château-Chalon||Château-Chalon|Jura|B
+Arbois||Arbois|Jura|R
+Patrimonio||Patrimonio|Corse|R
+Sassicaia|Tenuta San Guido|Bolgheri Sassicaia|Toscane, Italie|R
+Ornellaia|Tenuta dell'Ornellaia|Bolgheri|Toscane, Italie|R
+Tignanello|Antinori|Toscana IGT|Toscane, Italie|R
+Solaia|Antinori|Toscana IGT|Toscane, Italie|R
+Brunello di Montalcino||Brunello di Montalcino|Toscane, Italie|R
+Chianti Classico||Chianti Classico|Toscane, Italie|R
+Barolo||Barolo|Piémont, Italie|R
+Barbaresco||Barbaresco|Piémont, Italie|R
+Amarone della Valpolicella||Amarone della Valpolicella|Vénétie, Italie|R
+Vega Sicilia Único|Vega Sicilia|Ribera del Duero|Espagne|R
+Pingus|Dominio de Pingus|Ribera del Duero|Espagne|R
+Rioja Gran Reserva||Rioja|Espagne|R
+Opus One||Napa Valley|Californie|R
+Penfolds Grange|Penfolds|South Australia|Australie|R
+Porto Vintage||Porto|Portugal|L
+Tokaji Aszú||Tokaj|Hongrie|L
+Cloudy Bay Sauvignon Blanc|Cloudy Bay|Marlborough|Nouvelle-Zélande|B
+Almaviva||Puente Alto|Chili|R
+Château Musar||Bekaa|Liban|R
+Château de Pressac||Saint-Émilion Grand Cru|Bordeaux|R
+Château Beau-Séjour Bécot||Saint-Émilion Grand Cru|Bordeaux|R
+Clos de Sarpe||Saint-Émilion Grand Cru|Bordeaux|R
+Château Corbin||Saint-Émilion Grand Cru|Bordeaux|R
+Château Couvent des Jacobins||Saint-Émilion Grand Cru|Bordeaux|R
+Château Dassault||Saint-Émilion Grand Cru|Bordeaux|R
+Château Destieux||Saint-Émilion Grand Cru|Bordeaux|R
+Château de Ferrand||Saint-Émilion Grand Cru|Bordeaux|R
+Château Fleur Cardinale||Saint-Émilion Grand Cru|Bordeaux|R
+Château Fonplégade||Saint-Émilion Grand Cru|Bordeaux|R
+Château Fonroque||Saint-Émilion Grand Cru|Bordeaux|R
+Château Franc Mayne||Saint-Émilion Grand Cru|Bordeaux|R
+Château Grand Corbin-Despagne||Saint-Émilion Grand Cru|Bordeaux|R
+Château Grand Corbin||Saint-Émilion Grand Cru|Bordeaux|R
+Château Jean Faure||Saint-Émilion Grand Cru|Bordeaux|R
+Château La Commanderie||Saint-Émilion Grand Cru|Bordeaux|R
+Château La Couspaude||Saint-Émilion Grand Cru|Bordeaux|R
+Château La Dominique||Saint-Émilion Grand Cru|Bordeaux|R
+Château La Marzelle||Saint-Émilion Grand Cru|Bordeaux|R
+Château La Serre||Saint-Émilion Grand Cru|Bordeaux|R
+Château La Tour Figeac||Saint-Émilion Grand Cru|Bordeaux|R
+Château Laroque||Saint-Émilion Grand Cru|Bordeaux|R
+Château Laniote||Saint-Émilion Grand Cru|Bordeaux|R
+Château Le Prieuré||Saint-Émilion Grand Cru|Bordeaux|R
+Château Les Grandes Murailles||Saint-Émilion Grand Cru|Bordeaux|R
+Château Moulin du Cadet||Saint-Émilion Grand Cru|Bordeaux|R
+Château Péby Faugères||Saint-Émilion Grand Cru|Bordeaux|R
+Château Faugères||Saint-Émilion Grand Cru|Bordeaux|R
+Château Petit Faurie de Soutard||Saint-Émilion Grand Cru|Bordeaux|R
+Château Ripeau||Saint-Émilion Grand Cru|Bordeaux|R
+Château Rochebelle||Saint-Émilion Grand Cru|Bordeaux|R
+Château Saint-Georges Côte Pavie||Saint-Émilion Grand Cru|Bordeaux|R
+Château Sansonnet||Saint-Émilion Grand Cru|Bordeaux|R
+Château Tour Saint Christophe||Saint-Émilion Grand Cru|Bordeaux|R
+Château Villemaurine||Saint-Émilion Grand Cru|Bordeaux|R
+Château Yon-Figeac||Saint-Émilion Grand Cru|Bordeaux|R
+Clos de l'Oratoire||Saint-Émilion Grand Cru|Bordeaux|R
+Clos Saint-Martin||Saint-Émilion Grand Cru|Bordeaux|R
+Clos La Madeleine||Saint-Émilion Grand Cru|Bordeaux|R
+Clos des Jacobins||Saint-Émilion Grand Cru|Bordeaux|R
+Château Barde-Haut||Saint-Émilion Grand Cru|Bordeaux|R
+Château Bellefont-Belcier||Saint-Émilion Grand Cru|Bordeaux|R
+Château Berliquet||Saint-Émilion Grand Cru|Bordeaux|R
+Château Cadet-Bon||Saint-Émilion Grand Cru|Bordeaux|R
+Château Cap de Mourlin||Saint-Émilion Grand Cru|Bordeaux|R
+Château Chauvin||Saint-Émilion Grand Cru|Bordeaux|R
+Château Grand-Pontet||Saint-Émilion Grand Cru|Bordeaux|R
+Château Guadet||Saint-Émilion Grand Cru|Bordeaux|R
+Château Haut-Sarpe||Saint-Émilion Grand Cru|Bordeaux|R
+Château L'Arrosée||Saint-Émilion Grand Cru|Bordeaux|R
+Château La Clotte||Saint-Émilion Grand Cru|Bordeaux|R
+Château Pavie Decesse||Saint-Émilion Grand Cru|Bordeaux|R
+Château Quinault l'Enclos||Saint-Émilion Grand Cru|Bordeaux|R
+Château Bellevue||Saint-Émilion Grand Cru|Bordeaux|R
+Château Lassègue||Saint-Émilion Grand Cru|Bordeaux|R
+Château Mangot||Saint-Émilion Grand Cru|Bordeaux|R
+Le Carillon d'Angélus|Château Angélus|Saint-Émilion Grand Cru|Bordeaux|R
+Le Petit Cheval|Château Cheval Blanc|Saint-Émilion Grand Cru|Bordeaux|R
+Petit Figeac|Château Figeac|Saint-Émilion Grand Cru|Bordeaux|R
+Chapelle d'Ausone|Château Ausone|Saint-Émilion Grand Cru|Bordeaux|R
+Saint-Émilion Grand Cru||Saint-Émilion Grand Cru|Bordeaux|R
+Château L'Église-Clinet||Pomerol|Bordeaux|R
+Château La Fleur de Gay||Pomerol|Bordeaux|R
+Château Hosanna||Pomerol|Bordeaux|R
+Château La Violette||Pomerol|Bordeaux|R
+Château Rouget||Pomerol|Bordeaux|R
+Château Certan de May||Pomerol|Bordeaux|R
+Château Bourgneuf||Pomerol|Bordeaux|R
+Château Le Bon Pasteur||Pomerol|Bordeaux|R
+Château Feytit-Clinet||Pomerol|Bordeaux|R
+Château La Pointe||Pomerol|Bordeaux|R
+Château Mazeyres||Pomerol|Bordeaux|R
+Clos l'Église||Pomerol|Bordeaux|R
+Château de Sales||Pomerol|Bordeaux|R
+Château Vray Croix de Gay||Pomerol|Bordeaux|R
+Château L'Enclos||Pomerol|Bordeaux|R
+Château Plince||Pomerol|Bordeaux|R
+Château La Cabanne||Pomerol|Bordeaux|R
+Château Lafleur-Gazin||Pomerol|Bordeaux|R
+Château Latour à Pomerol||Pomerol|Bordeaux|R
+Château La Fleur de Boüard||Lalande-de-Pomerol|Bordeaux|R
+Château Siaurac||Lalande-de-Pomerol|Bordeaux|R
+Château de La Rivière||Fronsac|Bordeaux|R
+Château La Dauphine||Fronsac|Bordeaux|R
+Château Fontenil||Fronsac|Bordeaux|R
+Château Roc de Cambes||Côtes de Bourg|Bordeaux|R
+Château d'Aiguilhe||Castillon Côtes de Bordeaux|Bordeaux|R
+Domaine de l'A||Castillon Côtes de Bordeaux|Bordeaux|R
+Château Puygueraud||Francs Côtes de Bordeaux|Bordeaux|R
+Château Haut-Marbuzet||Saint-Estèphe|Bordeaux|R
+Château Lilian Ladouys||Saint-Estèphe|Bordeaux|R
+Château Tronquoy||Saint-Estèphe|Bordeaux|R
+Château Capbern||Saint-Estèphe|Bordeaux|R
+Château Le Crock||Saint-Estèphe|Bordeaux|R
+Château Ormes Sorbet||Médoc|Bordeaux|R
+Château La Tour de By||Médoc|Bordeaux|R
+Château Greysac||Médoc|Bordeaux|R
+Château Rollan de By||Médoc|Bordeaux|R
+Château Haut-Condissas||Médoc|Bordeaux|R
+Château Loudenne||Médoc|Bordeaux|R
+Château Lanessan||Haut-Médoc|Bordeaux|R
+Château Citran||Haut-Médoc|Bordeaux|R
+Château Cissac||Haut-Médoc|Bordeaux|R
+Château Larose-Trintaudon||Haut-Médoc|Bordeaux|R
+Château Malescasse||Haut-Médoc|Bordeaux|R
+Château Beaumont||Haut-Médoc|Bordeaux|R
+Château Coufran||Haut-Médoc|Bordeaux|R
+Château Arnauld||Haut-Médoc|Bordeaux|R
+Château Maucaillou||Moulis-en-Médoc|Bordeaux|R
+Château Mauvesin Barton||Moulis-en-Médoc|Bordeaux|R
+Château Brillette||Moulis-en-Médoc|Bordeaux|R
+Château Monbrison||Margaux|Bordeaux|R
+Château Paveil de Luze||Margaux|Bordeaux|R
+Château Fonréaud||Listrac-Médoc|Bordeaux|R
+Château Fourcas Dupré||Listrac-Médoc|Bordeaux|R
+Château Fonbadet||Pauillac|Bordeaux|R
+Château Pibran||Pauillac|Bordeaux|R
+Château Bernadotte||Haut-Médoc|Bordeaux|R
+Les Pagodes de Cos|Château Cos d'Estournel|Saint-Estèphe|Bordeaux|R
+La Dame de Montrose|Château Montrose|Saint-Estèphe|Bordeaux|R
+Le Marquis de Calon Ségur|Château Calon-Ségur|Saint-Estèphe|Bordeaux|R
+Alter Ego de Palmer|Château Palmer|Margaux|Bordeaux|R
+Réserve de la Comtesse|Château Pichon Longueville Comtesse de Lalande|Pauillac|Bordeaux|R
+Les Tourelles de Longueville|Château Pichon Baron|Pauillac|Bordeaux|R
+Lacoste-Borie|Château Grand-Puy-Lacoste|Pauillac|Bordeaux|R
+Echo de Lynch-Bages|Château Lynch-Bages|Pauillac|Bordeaux|R
+Les Fiefs de Lagrange|Château Lagrange|Saint-Julien|Bordeaux|R
+Le Petit Lion du Marquis de Las Cases|Château Léoville Las Cases|Saint-Julien|Bordeaux|R
+La Croix de Beaucaillou|Château Ducru-Beaucaillou|Saint-Julien|Bordeaux|R
+Sarget de Gruaud Larose|Château Gruaud Larose|Saint-Julien|Bordeaux|R
+Amiral de Beychevelle|Château Beychevelle|Saint-Julien|Bordeaux|R
+Le Clarence de Haut-Brion|Château Haut-Brion|Pessac-Léognan|Bordeaux|R
+La Chapelle de la Mission Haut-Brion|Château La Mission Haut-Brion|Pessac-Léognan|Bordeaux|R
+Château Haut-Brion Blanc|Château Haut-Brion|Pessac-Léognan|Bordeaux|B
+La Mission Haut-Brion Blanc|Château La Mission Haut-Brion|Pessac-Léognan|Bordeaux|B
+Château Smith Haut Lafitte Blanc|Château Smith Haut Lafitte|Pessac-Léognan|Bordeaux|B
+Domaine de Chevalier Blanc|Domaine de Chevalier|Pessac-Léognan|Bordeaux|B
+Château Pape Clément Blanc|Château Pape Clément|Pessac-Léognan|Bordeaux|B
+Aile d'Argent|Château Mouton Rothschild|Bordeaux|Bordeaux|B
+Blanc de Lynch-Bages|Château Lynch-Bages|Bordeaux|Bordeaux|B
+Y d'Yquem|Château d'Yquem|Bordeaux|Bordeaux|B
+Château Bouscaut||Pessac-Léognan|Bordeaux|R
+Château Couhins-Lurton||Pessac-Léognan|Bordeaux|B
+Château Haut-Bergey||Pessac-Léognan|Bordeaux|R
+Château Picque Caillou||Pessac-Léognan|Bordeaux|R
+Château de Rochemorin||Pessac-Léognan|Bordeaux|R
+Château Seguin||Pessac-Léognan|Bordeaux|R
+Château de Chantegrive||Graves|Bordeaux|R
+Clos Floridène||Graves|Bordeaux|B
+Château Rahoul||Graves|Bordeaux|R
+Château Doisy-Daëne||Barsac|Bordeaux|L
+Château Doisy-Védrines||Barsac|Bordeaux|L
+Château Nairac||Barsac|Bordeaux|L
+Château Sigalas Rabaud||Sauternes|Bordeaux|L
+Château Rabaud-Promis||Sauternes|Bordeaux|L
+Château Clos Haut-Peyraguey||Sauternes|Bordeaux|L
+Château Filhot||Sauternes|Bordeaux|L
+Château de Myrat||Barsac|Bordeaux|L
+Château Raymond-Lafon||Sauternes|Bordeaux|L
+Château de Malle||Sauternes|Bordeaux|L
+Château Bastor-Lamontagne||Sauternes|Bordeaux|L
+Château d'Arche||Sauternes|Bordeaux|L
+Château Broustet||Barsac|Bordeaux|L
+Château Caillou||Barsac|Bordeaux|L
+Château Lamothe Guignard||Sauternes|Bordeaux|L
+Mouton Cadet|Baron Philippe de Rothschild|Bordeaux|Bordeaux|R
+Château Thieuley||Bordeaux|Bordeaux|B
+Château Mont-Pérat||Côtes de Bordeaux|Bordeaux|R
+Domaine Ponsot||Morey-Saint-Denis|Bourgogne|R
+Domaine Georges Roumier||Chambolle-Musigny|Bourgogne|R
+Domaine Jacques-Frédéric Mugnier||Chambolle-Musigny|Bourgogne|R
+Domaine Ghislaine Barthod||Chambolle-Musigny|Bourgogne|R
+Domaine Fourrier||Gevrey-Chambertin|Bourgogne|R
+Domaine Denis Mortet||Gevrey-Chambertin|Bourgogne|R
+Domaine Claude Dugat||Gevrey-Chambertin|Bourgogne|R
+Domaine Trapet||Gevrey-Chambertin|Bourgogne|R
+Domaine Rossignol-Trapet||Gevrey-Chambertin|Bourgogne|R
+Domaine Sylvie Esmonin||Gevrey-Chambertin|Bourgogne|R
+Domaine Bruno Clair||Marsannay|Bourgogne|R
+Domaine Sylvain Cathiard||Vosne-Romanée|Bourgogne|R
+Domaine Emmanuel Rouget||Vosne-Romanée|Bourgogne|R
+Domaine Anne Gros||Vosne-Romanée|Bourgogne|R
+Domaine Gros Frère et Sœur||Vosne-Romanée|Bourgogne|R
+Domaine Jean Grivot||Vosne-Romanée|Bourgogne|R
+Domaine Mongeard-Mugneret||Vosne-Romanée|Bourgogne|R
+Domaine du Comte Liger-Belair||Vosne-Romanée|Bourgogne|R
+Domaine Bizot||Vosne-Romanée|Bourgogne|R
+Domaine Henri Gouges||Nuits-Saint-Georges|Bourgogne|R
+Domaine de l'Arlot||Nuits-Saint-Georges|Bourgogne|R
+Domaine Prieuré Roch||Nuits-Saint-Georges|Bourgogne|R
+Domaine de la Vougeraie||Bourgogne|Bourgogne|R
+Domaine Marquis d'Angerville||Volnay|Bourgogne|R
+Domaine Michel Lafarge||Volnay|Bourgogne|R
+Domaine de Montille||Volnay|Bourgogne|R
+Domaine du Comte Armand||Pommard|Bourgogne|R
+Domaine Simon Bize||Savigny-lès-Beaune|Bourgogne|R
+Domaine Chandon de Briailles||Savigny-lès-Beaune|Bourgogne|R
+Domaine Tollot-Beaut||Chorey-lès-Beaune|Bourgogne|R
+Domaine des Comtes Lafon||Meursault|Bourgogne|B
+Domaine Arnaud Ente||Meursault|Bourgogne|B
+Domaine Pierre-Yves Colin-Morey||Saint-Aubin|Bourgogne|B
+Domaine Ramonet||Chassagne-Montrachet|Bourgogne|B
+Domaine Jean-Noël Gagnard||Chassagne-Montrachet|Bourgogne|B
+Domaine Bernard Moreau||Chassagne-Montrachet|Bourgogne|B
+Domaine Marc Colin||Saint-Aubin|Bourgogne|B
+Domaine Étienne Sauzet||Puligny-Montrachet|Bourgogne|B
+Domaine Jacques Carillon||Puligny-Montrachet|Bourgogne|B
+Domaine Paul Pernot||Puligny-Montrachet|Bourgogne|B
+Domaine Bonneau du Martray||Corton-Charlemagne Grand Cru|Bourgogne|B
+Domaine Vincent Dauvissat||Chablis|Bourgogne|B
+Domaine Christian Moreau||Chablis|Bourgogne|B
+Domaine Louis Michel||Chablis|Bourgogne|B
+Domaine Laroche||Chablis|Bourgogne|B
+Domaine Billaud-Simon||Chablis|Bourgogne|B
+Domaine Ferret||Pouilly-Fuissé|Bourgogne|B
+Château de Fuissé||Pouilly-Fuissé|Bourgogne|B
+Maison Albert Bichot|||Bourgogne|
+Maison Louis Latour|||Bourgogne|
+Maison Chanson|||Bourgogne|
+Maison Champy|||Bourgogne|
+Maison Olivier Leflaive||Puligny-Montrachet|Bourgogne|B
+Chorey-lès-Beaune||Chorey-lès-Beaune|Bourgogne|R
+Pernand-Vergelesses||Pernand-Vergelesses|Bourgogne|R
+Ladoix||Ladoix|Bourgogne|R
+Monthélie||Monthélie|Bourgogne|R
+Auxey-Duresses||Auxey-Duresses|Bourgogne|R
+Saint-Romain||Saint-Romain|Bourgogne|B
+Maranges||Maranges|Bourgogne|R
+Montagny||Montagny|Bourgogne|B
+Irancy||Irancy|Bourgogne|R
+Bouzeron||Bouzeron|Bourgogne|B
+Latricières-Chambertin||Latricières-Chambertin Grand Cru|Bourgogne|R
+Mazis-Chambertin||Mazis-Chambertin Grand Cru|Bourgogne|R
+Griotte-Chambertin||Griotte-Chambertin Grand Cru|Bourgogne|R
+Clos de Tart||Clos de Tart Grand Cru|Bourgogne|R
+Clos des Lambrays||Clos des Lambrays Grand Cru|Bourgogne|R
+Clos Saint-Denis||Clos Saint-Denis Grand Cru|Bourgogne|R
+La Grande Rue||La Grande Rue Grand Cru|Bourgogne|R
+Criots-Bâtard-Montrachet||Criots-Bâtard-Montrachet Grand Cru|Bourgogne|B
+Bienvenues-Bâtard-Montrachet||Bienvenues-Bâtard-Montrachet Grand Cru|Bourgogne|B
+Domaine Jamet||Côte-Rôtie|Vallée du Rhône|R
+Domaine René Rostaing||Côte-Rôtie|Vallée du Rhône|R
+Domaine Stéphane Ogier||Côte-Rôtie|Vallée du Rhône|R
+Domaine Georges Vernay||Condrieu|Vallée du Rhône|B
+Domaine Yves Cuilleron||Condrieu|Vallée du Rhône|B
+Domaine Alain Graillot||Crozes-Hermitage|Vallée du Rhône|R
+Domaine Combier||Crozes-Hermitage|Vallée du Rhône|R
+Domaine Gonon||Saint-Joseph|Vallée du Rhône|R
+Domaine Thierry Allemand||Cornas|Vallée du Rhône|R
+Domaine Alain Voge||Cornas|Vallée du Rhône|R
+Château de Saint Cosme||Gigondas|Vallée du Rhône|R
+Domaine Santa Duc||Gigondas|Vallée du Rhône|R
+Domaine Les Pallières||Gigondas|Vallée du Rhône|R
+Domaine de la Mordorée||Lirac|Vallée du Rhône|R
+Domaine Gramenon||Côtes du Rhône|Vallée du Rhône|R
+Château de Fonsalette||Côtes du Rhône|Vallée du Rhône|R
+Domaine Charvin||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine de la Charbonnière||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine de Marcoux||Châteauneuf-du-Pape|Vallée du Rhône|R
+Clos du Mont-Olivet||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine Roger Sabon||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine de Beaurenard||Châteauneuf-du-Pape|Vallée du Rhône|R
+Château Mont-Redon||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine de la Vieille Julienne||Châteauneuf-du-Pape|Vallée du Rhône|R
+Château Fortia||Châteauneuf-du-Pape|Vallée du Rhône|R
+Château de la Gardine||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine Henri Bonneau||Châteauneuf-du-Pape|Vallée du Rhône|R
+Le Vieux Donjon||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine Saint-Préfert||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine de Cristia||Châteauneuf-du-Pape|Vallée du Rhône|R
+Château de Vaudieu||Châteauneuf-du-Pape|Vallée du Rhône|R
+Hommage à Jacques Perrin|Château de Beaucastel|Châteauneuf-du-Pape|Vallée du Rhône|R
+Coudoulet de Beaucastel|Famille Perrin|Côtes du Rhône|Vallée du Rhône|R
+Delas Frères|||Vallée du Rhône|R
+Monier de la Sizeranne|M. Chapoutier|Hermitage|Vallée du Rhône|R
+Ermitage Le Méal|M. Chapoutier|Ermitage|Vallée du Rhône|R
+Côtes du Rhône|E. Guigal|Côtes du Rhône|Vallée du Rhône|R
+Ventoux||Ventoux|Vallée du Rhône|R
+Luberon||Luberon|Vallée du Rhône|R
+Costières de Nîmes||Costières de Nîmes|Vallée du Rhône|R
+Saint-Péray||Saint-Péray|Vallée du Rhône|B
+Clairette de Die||Clairette de Die|Vallée du Rhône|E|NM
+Domaine Alphonse Mellot||Sancerre|Val de Loire|B
+Domaine Henri Bourgeois||Sancerre|Val de Loire|B
+Domaine François Cotat||Sancerre|Val de Loire|B
+Domaine Pascal Jolivet||Sancerre|Val de Loire|B
+Domaine Gérard Boulay||Sancerre|Val de Loire|B
+Domaine Lucien Crochet||Sancerre|Val de Loire|B
+Domaine Vacheron||Sancerre|Val de Loire|B
+Château de Tracy||Pouilly-Fumé|Val de Loire|B
+Baron de L|de Ladoucette|Pouilly-Fumé|Val de Loire|B
+Domaine Philippe Alliet||Chinon|Val de Loire|R
+Domaine Charles Joguet||Chinon|Val de Loire|R
+Domaine Bernard Baudry||Chinon|Val de Loire|R
+Couly-Dutheil||Chinon|Val de Loire|R
+Domaine de la Butte||Bourgueil|Val de Loire|R
+Domaine Yannick Amirault||Bourgueil|Val de Loire|R
+Domaine de la Taille aux Loups||Montlouis-sur-Loire|Val de Loire|B
+Clos Naudin|Domaine Philippe Foreau|Vouvray|Val de Loire|B
+Domaine des Roches Neuves||Saumur-Champigny|Val de Loire|R
+Château de Villeneuve||Saumur-Champigny|Val de Loire|R
+Château Yvonne||Saumur|Val de Loire|B
+Clos de la Coulée de Serrant|Nicolas Joly|Savennières Coulée de Serrant|Val de Loire|B
+Domaine aux Moines||Savennières Roche aux Moines|Val de Loire|B
+Château Pierre-Bise||Coteaux du Layon|Val de Loire|L
+Domaine de l'Écu||Muscadet Sèvre et Maine|Val de Loire|B
+Domaine Luneau-Papin||Muscadet Sèvre et Maine|Val de Loire|B
+Jasnières||Jasnières|Val de Loire|B
+Touraine Sauvignon||Touraine|Val de Loire|B
+Cheverny||Cheverny|Val de Loire|B
+Saumur Brut||Saumur|Val de Loire|E|NM
+Domaine Marcel Deiss||Alsace|Alsace|B
+Domaine Albert Boxler||Alsace|Alsace|B
+Domaine Ostertag||Alsace|Alsace|B
+Domaine Schoffit||Alsace|Alsace|B
+Domaine Paul Blanck||Alsace|Alsace|B
+Josmeyer||Alsace|Alsace|B
+Domaine Bott-Geyl||Alsace|Alsace|B
+Léon Beyer||Alsace|Alsace|B
+Domaine Albert Mann||Alsace|Alsace|B
+Cuvée Frédéric Émile|Trimbach|Alsace|Alsace|B
+Riesling Grand Cru Schlossberg||Alsace Grand Cru Schlossberg|Alsace|B
+Riesling Grand Cru Rangen||Alsace Grand Cru Rangen|Alsace|B
+Gewurztraminer Vendanges Tardives||Alsace|Alsace|L
+Sélection de Grains Nobles||Alsace|Alsace|L
+R de Ruinart|Ruinart|Champagne|Champagne|E|NM
+Ruinart Brut|Ruinart|Champagne|Champagne|E|NM
+Ruinart Rosé|Ruinart|Champagne|Champagne|E|NM
+Veuve Clicquot Rosé|Veuve Clicquot|Champagne|Champagne|E|NM
+Veuve Clicquot Vintage|Veuve Clicquot|Champagne|Champagne|E
+Veuve Clicquot Extra Brut Extra Old|Veuve Clicquot|Champagne|Champagne|E|NM
+Moët & Chandon Rosé Impérial|Moët & Chandon|Champagne|Champagne|E|NM
+Moët & Chandon Ice Impérial|Moët & Chandon|Champagne|Champagne|E|NM
+Moët & Chandon Grand Vintage|Moët & Chandon|Champagne|Champagne|E
+Dom Pérignon Rosé|Moët & Chandon|Champagne|Champagne|E
+Krug Rosé|Krug|Champagne|Champagne|E|NM
+Krug Vintage|Krug|Champagne|Champagne|E
+Krug Clos du Mesnil|Krug|Champagne|Champagne|E
+Bollinger Rosé|Bollinger|Champagne|Champagne|E|NM
+Bollinger R.D.|Bollinger|Champagne|Champagne|E
+Louis Roederer Vintage|Louis Roederer|Champagne|Champagne|E
+Cristal Rosé|Louis Roederer|Champagne|Champagne|E
+Taittinger Prestige Rosé|Taittinger|Champagne|Champagne|E|NM
+Taittinger Nocturne|Taittinger|Champagne|Champagne|E|NM
+Pol Roger Pure|Pol Roger|Champagne|Champagne|E|NM
+Pol Roger Vintage|Pol Roger|Champagne|Champagne|E
+Laurent-Perrier Ultra Brut|Laurent-Perrier|Champagne|Champagne|E|NM
+Grand Siècle|Laurent-Perrier|Champagne|Champagne|E|NM
+Billecart-Salmon Blanc de Blancs Grand Cru|Billecart-Salmon|Champagne|Champagne|E|NM
+Billecart-Salmon Brut Sous Bois|Billecart-Salmon|Champagne|Champagne|E|NM
+Cuvée Nicolas François|Billecart-Salmon|Champagne|Champagne|E
+Gosset Grand Rosé|Gosset|Champagne|Champagne|E|NM
+Gosset Celebris|Gosset|Champagne|Champagne|E
+Deutz Rosé|Deutz|Champagne|Champagne|E|NM
+Amour de Deutz|Deutz|Champagne|Champagne|E
+Charles Heidsieck Rosé Réserve|Charles Heidsieck|Champagne|Champagne|E|NM
+Piper-Heidsieck Rare|Piper-Heidsieck|Champagne|Champagne|E
+Perrier-Jouët Grand Brut|Perrier-Jouët|Champagne|Champagne|E|NM
+Perrier-Jouët Blason Rosé|Perrier-Jouët|Champagne|Champagne|E|NM
+Lanson Rosé Label|Lanson|Champagne|Champagne|E|NM
+Nicolas Feuillatte Rosé|Nicolas Feuillatte|Champagne|Champagne|E|NM
+Pommery Brut Royal|Pommery|Champagne|Champagne|E|NM
+Cuvée Louise|Pommery|Champagne|Champagne|E
+Bruno Paillard Première Cuvée|Bruno Paillard|Champagne|Champagne|E|NM
+Ayala Brut Majeur|Ayala|Champagne|Champagne|E|NM
+Duval-Leroy Brut Réserve|Duval-Leroy|Champagne|Champagne|E|NM
+Canard-Duchêne Brut|Canard-Duchêne|Champagne|Champagne|E|NM
+Thiénot Brut|Thiénot|Champagne|Champagne|E|NM
+Delamotte Brut|Delamotte|Champagne|Champagne|E|NM
+Delamotte Blanc de Blancs|Delamotte|Champagne|Champagne|E|NM
+Larmandier-Bernier Latitude|Larmandier-Bernier|Champagne|Champagne|E|NM
+Pierre Gimonnet Cuis 1er Cru|Pierre Gimonnet|Champagne|Champagne|E|NM
+Agrapart 7 Crus|Agrapart|Champagne|Champagne|E|NM
+Bérêche Brut Réserve|Bérêche et Fils|Champagne|Champagne|E|NM
+Chartogne-Taillet Sainte Anne|Chartogne-Taillet|Champagne|Champagne|E|NM
+Armand de Brignac Brut Gold|Armand de Brignac|Champagne|Champagne|E|NM
+Égly-Ouriet Brut Tradition|Égly-Ouriet|Champagne|Champagne|E|NM
+Selosse Initial|Jacques Selosse|Champagne|Champagne|E|NM
+Selosse Substance|Jacques Selosse|Champagne|Champagne|E|NM
+Vilmart Grand Cellier|Vilmart & Cie|Champagne|Champagne|E|NM
+Philipponnat Royale Réserve|Philipponnat|Champagne|Champagne|E|NM
+Drappier Brut Nature|Drappier|Champagne|Champagne|E|NM
+Champagne Brut||Champagne|Champagne|E|NM
+Prosecco||Prosecco|Italie|E|NM
+Cava||Cava|Espagne|E|NM
+Franciacorta||Franciacorta|Lombardie, Italie|E|NM
+Château Sainte Roseline||Côtes de Provence|Provence|Ro
+Château Minuty 281|Château Minuty|Côtes de Provence|Provence|Ro
+M de Minuty|Château Minuty|Côtes de Provence|Provence|Ro
+Château Galoupet||Côtes de Provence|Provence|Ro
+Rock Angel|Château d'Esclans|Côtes de Provence|Provence|Ro
+By.Ott|Domaines Ott|Côtes de Provence|Provence|Ro
+Studio by Miraval|Miraval|Méditerranée|Provence|Ro
+AIX Rosé|Maison Saint Aix|Coteaux d'Aix-en-Provence|Provence|Ro
+Château de Berne||Côtes de Provence|Provence|Ro
+Château La Coste||Coteaux d'Aix-en-Provence|Provence|Ro
+Domaine de la Bégude||Bandol|Provence|R
+Domaine de Terrebrune||Bandol|Provence|R
+Château Vannières||Bandol|Provence|R
+Château Pradeaux||Bandol|Provence|R
+Bandol Rosé||Bandol|Provence|Ro
+Clos Sainte Magdeleine||Cassis|Provence|B
+Domaine de Trévallon||Alpilles|Provence|R
+Château Romanin||Les Baux-de-Provence|Provence|R
+Domaine Gauby||Côtes du Roussillon Villages|Roussillon|R
+Domaine de l'Hortus||Pic Saint-Loup|Languedoc|R
+Château de Cazeneuve||Pic Saint-Loup|Languedoc|R
+Clos Marie||Pic Saint-Loup|Languedoc|R
+Mas Jullien||Terrasses du Larzac|Languedoc|R
+Domaine d'Aupilhac||Languedoc|Languedoc|R
+Domaine Peyre Rose||Languedoc|Languedoc|R
+Château de la Négly||La Clape|Languedoc|R
+Clos d'Ora|Gérard Bertrand|Minervois-La Livinière|Languedoc|R
+Château de l'Hospitalet|Gérard Bertrand|La Clape|Languedoc|R
+Mas Amiel||Maury|Roussillon|L
+Domaine de la Rectorie||Collioure|Roussillon|R
+Clos des Fées||Côtes du Roussillon Villages|Roussillon|R
+Rivesaltes||Rivesaltes|Roussillon|L
+Muscat de Rivesaltes||Muscat de Rivesaltes|Roussillon|L
+Picpoul de Pinet||Picpoul de Pinet|Languedoc|B
+Limoux||Limoux|Languedoc|B
+Blanquette de Limoux||Blanquette de Limoux|Languedoc|E|NM
+Crémant de Limoux||Crémant de Limoux|Languedoc|E|NM
+Terrasses du Larzac||Terrasses du Larzac|Languedoc|R
+La Clape||La Clape|Languedoc|R
+Collioure||Collioure|Roussillon|R
+Château Bouscassé||Madiran|Sud-Ouest|R
+Château du Cèdre||Cahors|Sud-Ouest|R
+Château Lagrézette||Cahors|Sud-Ouest|R
+Clos Triguedina||Cahors|Sud-Ouest|R
+Domaine Cauhapé||Jurançon|Sud-Ouest|L
+Château Tirecul La Gravière||Monbazillac|Sud-Ouest|L
+Pacherenc du Vic-Bilh||Pacherenc du Vic-Bilh|Sud-Ouest|L
+Domaine du Tariquet||Côtes de Gascogne|Sud-Ouest|B
+Côtes de Gascogne||Côtes de Gascogne|Sud-Ouest|B
+Fronton||Fronton|Sud-Ouest|R
+Marcillac||Marcillac|Sud-Ouest|R
+Buzet||Buzet|Sud-Ouest|R
+Pécharmant||Pécharmant|Sud-Ouest|R
+Saussignac||Saussignac|Sud-Ouest|L
+Domaine Tissot||Arbois|Jura|B
+Domaine Jean Macle||Château-Chalon|Jura|B
+Domaine Ganevat||Côtes du Jura|Jura|B
+Domaine Labet||Côtes du Jura|Jura|B
+Crémant du Jura||Crémant du Jura|Jura|E|NM
+Macvin du Jura||Macvin du Jura|Jura|L|NM
+Vin de Savoie||Vin de Savoie|Savoie|B
+Chignin-Bergeron||Vin de Savoie Chignin-Bergeron|Savoie|B
+Roussette de Savoie||Roussette de Savoie|Savoie|B
+Mondeuse||Vin de Savoie|Savoie|R
+Apremont||Vin de Savoie Apremont|Savoie|B
+Clos Canarelli||Corse Figari|Corse|R
+Domaine Comte Abbatucci||Ajaccio|Corse|R
+Domaine Antoine Arena||Patrimonio|Corse|B
+Ajaccio||Ajaccio|Corse|R
+Vin de Corse||Vin de Corse|Corse|R
+Marcel Lapierre||Morgon|Beaujolais|R
+Jean Foillard||Morgon|Beaujolais|R
+Château Thivin||Côte de Brouilly|Beaujolais|R
+Domaine Jean-Paul Thévenet||Morgon|Beaujolais|R
+Château des Jacques||Moulin-à-Vent|Beaujolais|R
+Domaine Yvon Métras||Fleurie|Beaujolais|R
+Clos de la Roilette||Fleurie|Beaujolais|R
+Georges Duboeuf||Beaujolais|Beaujolais|R
+Masseto||Toscana IGT|Toscane, Italie|R
+Guado al Tasso|Antinori|Bolgheri|Toscane, Italie|R
+Guidalberto|Tenuta San Guido|Toscana IGT|Toscane, Italie|R
+Le Serre Nuove|Tenuta dell'Ornellaia|Bolgheri|Toscane, Italie|R
+Biondi-Santi||Brunello di Montalcino|Toscane, Italie|R
+Le Pergole Torte|Montevertine|Toscana IGT|Toscane, Italie|R
+Flaccianello|Fontodi|Colli Toscana Centrale|Toscane, Italie|R
+Bolgheri Rosso||Bolgheri|Toscane, Italie|R
+Gaja Barbaresco|Gaja|Barbaresco|Piémont, Italie|R
+Monfortino|Giacomo Conterno|Barolo|Piémont, Italie|R
+Bruno Giacosa||Barolo|Piémont, Italie|R
+Dal Forno Romano||Amarone della Valpolicella|Vénétie, Italie|R
+Giuseppe Quintarelli||Amarone della Valpolicella|Vénétie, Italie|R
+Valpolicella Ripasso||Valpolicella Ripasso|Vénétie, Italie|R
+Montepulciano d'Abruzzo||Montepulciano d'Abruzzo|Abruzzes, Italie|R
+Primitivo di Manduria||Primitivo di Manduria|Pouilles, Italie|R
+Etna Rosso||Etna|Sicile, Italie|R
+L'Ermita|Alvaro Palacios|Priorat|Espagne|R
+Priorat||Priorat|Espagne|R
+Ribera del Duero||Ribera del Duero|Espagne|R
+Tinto Pesquera|Bodegas Alejandro Fernández|Ribera del Duero|Espagne|R
+Marqués de Riscal||Rioja|Espagne|R
+Gran Reserva 904|La Rioja Alta|Rioja|Espagne|R
+Viña Tondonia|López de Heredia|Rioja|Espagne|R
+Imperial Gran Reserva|CVNE|Rioja|Espagne|R
+Muga Reserva|Bodegas Muga|Rioja|Espagne|R
+Albariño||Rías Baixas|Espagne|B
+Fino||Jerez|Espagne|B|NM
+Barca-Velha|Casa Ferreirinha|Douro|Portugal|R
+Quinta do Noval||Porto|Portugal|L
+Taylor's||Porto|Portugal|L
+Graham's||Porto|Portugal|L
+Fonseca||Porto|Portugal|L
+Dow's||Porto|Portugal|L
+Porto Tawny 10 ans||Porto|Portugal|L|NM
+Porto Tawny 20 ans||Porto|Portugal|L|NM
+Porto LBV||Porto|Portugal|L
+Madère||Madère|Portugal|L|NM
+Vinho Verde||Vinho Verde|Portugal|B
+Scharzhofberger Riesling|Egon Müller|Mosel|Allemagne|B
+Joh. Jos. Prüm||Mosel|Allemagne|B
+Dr. Loosen||Mosel|Allemagne|B
+Robert Weil||Rheingau|Allemagne|B
+Grüner Veltliner||Wachau|Autriche|B
+Screaming Eagle||Napa Valley|Californie|R
+Harlan Estate||Napa Valley|Californie|R
+Ridge Monte Bello|Ridge Vineyards|Santa Cruz Mountains|Californie|R
+Caymus Cabernet Sauvignon|Caymus|Napa Valley|Californie|R
+Stag's Leap Wine Cellars||Napa Valley|Californie|R
+Dominus||Napa Valley|Californie|R
+Château Montelena||Napa Valley|Californie|R
+Kistler Chardonnay|Kistler|Sonoma|Californie|B
+Hill of Grace|Henschke|Eden Valley|Australie|R
+Penfolds Bin 389|Penfolds|South Australia|Australie|R
+RunRig|Torbreck|Barossa Valley|Australie|R
+Felton Road Pinot Noir|Felton Road|Central Otago|Nouvelle-Zélande|R
+Kanonkop Paul Sauer|Kanonkop|Stellenbosch|Afrique du Sud|R
+Vergelegen||Stellenbosch|Afrique du Sud|R
+Catena Zapata Malbec Argentino|Catena Zapata|Mendoza|Argentine|R
+Cheval des Andes||Mendoza|Argentine|R
+Achaval Ferrer||Mendoza|Argentine|R
+Seña||Aconcagua|Chili|R
+Don Melchor|Concha y Toro|Puente Alto|Chili|R
+Domaine Overnoy-Houillon||Arbois Pupillin|Jura|B
+Domaine Jean-François Ganevat||Côtes du Jura|Jura|B
+Domaine des Miroirs||Côtes du Jura|Jura|B
+Domaine Stéphane Tissot||Arbois|Jura|B
+Domaine Bénédicte et Stéphane Tissot||Arbois|Jura|B
+Domaine Rolet||Arbois|Jura|B
+Domaine Berthet-Bondet||Château-Chalon|Jura|B
+Domaine Puffeney||Arbois|Jura|R
+Domaine de Montbourgeau||L'Étoile|Jura|B
+L'Étoile||L'Étoile|Jura|B
+Vin de Paille||Côtes du Jura|Jura|L
+Domaine Belluard||Vin de Savoie Ayze|Savoie|B
+Domaine des Ardoisières||Vin des Allobroges|Savoie|B
+Domaine Prieuré Saint-Christophe||Vin de Savoie|Savoie|R
+Domaine Louis Magnin||Vin de Savoie Arbin|Savoie|R
+Domaine Jean-Yves Péron||Vin de Savoie|Savoie|R
+Domaine du Gringet||Vin de Savoie Ayze|Savoie|E
+Bugey Cerdon||Bugey Cerdon|Bugey|E|NM
+Domaine Dagueneau Blanc Fumé de Pouilly|Didier Dagueneau|Pouilly-Fumé|Val de Loire|B
+Pur Sang|Didier Dagueneau|Pouilly-Fumé|Val de Loire|B
+Domaine Sébastien Riffault||Sancerre|Val de Loire|B
+Domaine Vincent Pinard||Sancerre|Val de Loire|B
+Domaine Pascal Cotat||Sancerre|Val de Loire|B
+Domaine Claude Riffault||Sancerre|Val de Loire|B
+Domaine Alexandre Bain||Pouilly-Fumé|Val de Loire|B
+Domaine Pellé||Menetou-Salon|Val de Loire|B
+Domaine Richard Leroy||Anjou|Val de Loire|B
+Domaine Stéphane Bernaudeau||Anjou|Val de Loire|B
+Domaine Mark Angeli||Anjou|Val de Loire|B
+Domaine Thibaud Boudignon||Savennières|Val de Loire|B
+Domaine Eric Morgat||Savennières|Val de Loire|B
+Château d'Épiré||Savennières|Val de Loire|B
+Domaine Belargus||Quarts de Chaume|Val de Loire|L
+Domaine des Baumard||Quarts de Chaume|Val de Loire|L
+Domaine Patrick Baudouin||Coteaux du Layon|Val de Loire|L
+Domaine Jo Pithon||Anjou|Val de Loire|B
+Domaine Guiberteau||Saumur|Val de Loire|B
+Domaine Arnaud Lambert||Saumur|Val de Loire|B
+Domaine Antoine Sanzay||Saumur-Champigny|Val de Loire|R
+Domaine Filliatreau||Saumur-Champigny|Val de Loire|R
+Domaine du Collier||Saumur|Val de Loire|B
+Clos Rougeard Le Bourg|Clos Rougeard|Saumur-Champigny|Val de Loire|R
+Domaine de la Chevalerie||Bourgueil|Val de Loire|R
+Domaine Catherine et Pierre Breton||Bourgueil|Val de Loire|R
+Domaine Olga Raffault||Chinon|Val de Loire|R
+Domaine François Chidaine||Montlouis-sur-Loire|Val de Loire|B
+Domaine du Clos Naudin||Vouvray|Val de Loire|B
+Domaine Vincent Carême||Vouvray|Val de Loire|B
+Domaine Sébastien Brunet||Vouvray|Val de Loire|B
+Domaine de Bellivière||Jasnières|Val de Loire|B
+Domaine Pierre Luneau-Papin||Muscadet Sèvre et Maine|Val de Loire|B
+Domaine Jérémie Huchet||Muscadet Sèvre et Maine|Val de Loire|B
+Domaine de la Pépière||Muscadet Sèvre et Maine|Val de Loire|B
+Domaine Michel Brégeon||Muscadet Sèvre et Maine|Val de Loire|B
+Clos de la Bergerie|Nicolas Joly|Savennières Roche aux Moines|Val de Loire|B
+Domaine Thierry Germain||Saumur-Champigny|Val de Loire|R
+Domaine de la Garrelière||Touraine|Val de Loire|B
+Domaine Clos du Tue-Bœuf||Cheverny|Val de Loire|R
+Domaine Noëlla Morantin||Touraine|Val de Loire|B
+Domaine Les Maisons Brûlées||Touraine|Val de Loire|B
+Domaine Alexandre Bain Pierre Précieuse|Alexandre Bain|Pouilly-Fumé|Val de Loire|B
+Domaine Prieuré Roch Clos Goillotte|Domaine Prieuré Roch|Vosne-Romanée|Bourgogne|R
+Domaine Hudelot-Noëllat||Vosne-Romanée|Bourgogne|R
+Domaine Arnoux-Lachaux||Vosne-Romanée|Bourgogne|R
+Domaine Cecile Tremblay||Vosne-Romanée|Bourgogne|R
+Domaine Georges Noëllat||Vosne-Romanée|Bourgogne|R
+Domaine Charles Lachaux||Vosne-Romanée|Bourgogne|R
+Domaine Jean-Jacques Confuron||Nuits-Saint-Georges|Bourgogne|R
+Domaine Robert Chevillon||Nuits-Saint-Georges|Bourgogne|R
+Domaine Chicotot||Nuits-Saint-Georges|Bourgogne|R
+Domaine Hubert Lignier||Morey-Saint-Denis|Bourgogne|R
+Domaine Virgile Lignier-Michelot||Morey-Saint-Denis|Bourgogne|R
+Domaine Amiot-Servelle||Chambolle-Musigny|Bourgogne|R
+Domaine Hudelot-Baillet||Chambolle-Musigny|Bourgogne|R
+Domaine Duroché||Gevrey-Chambertin|Bourgogne|R
+Domaine Bernard Dugat-Py||Gevrey-Chambertin|Bourgogne|R
+Domaine Geantet-Pansiot||Gevrey-Chambertin|Bourgogne|R
+Domaine Harmand-Geoffroy||Gevrey-Chambertin|Bourgogne|R
+Domaine Jérôme Galeyrand||Côte de Nuits-Villages|Bourgogne|R
+Domaine Sylvain Pataille||Marsannay|Bourgogne|R
+Domaine Charlopin-Parizot||Marsannay|Bourgogne|R
+Domaine Chevrot||Maranges|Bourgogne|R
+Domaine Nicolas Rossignol||Volnay|Bourgogne|R
+Domaine Hubert de Montille||Volnay|Bourgogne|R
+Domaine Yvon Clerget||Volnay|Bourgogne|R
+Domaine de Courcel||Pommard|Bourgogne|R
+Domaine Jean-Marc Boillot||Pommard|Bourgogne|R
+Domaine Pavelot||Savigny-lès-Beaune|Bourgogne|R
+Domaine Rapet||Pernand-Vergelesses|Bourgogne|B
+Domaine Dublère||Savigny-lès-Beaune|Bourgogne|R
+Domaine Benjamin Leroux||Beaune|Bourgogne|R
+Domaine Lafarge-Vial||Fleurie|Beaujolais|R
+Domaine Pierre-Yves Colin-Morey Chassagne|Pierre-Yves Colin-Morey|Chassagne-Montrachet|Bourgogne|B
+Domaine Bachelet-Monnot||Puligny-Montrachet|Bourgogne|B
+Domaine Lamy-Caillat||Saint-Aubin|Bourgogne|B
+Domaine Hubert Lamy||Saint-Aubin|Bourgogne|B
+Domaine Vincent Girardin||Meursault|Bourgogne|B
+Domaine Antoine Jobard||Meursault|Bourgogne|B
+Domaine François Mikulski||Meursault|Bourgogne|B
+Domaine Buisson-Charles||Meursault|Bourgogne|B
+Domaine Pierre Morey||Meursault|Bourgogne|B
+Domaine Matrot||Meursault|Bourgogne|B
+Domaine Michel Bouzereau||Meursault|Bourgogne|B
+Domaine Henri Boillot||Meursault|Bourgogne|B
+Domaine Jean-Claude Bachelet||Chassagne-Montrachet|Bourgogne|B
+Domaine Fontaine-Gagnard||Chassagne-Montrachet|Bourgogne|B
+Domaine Morey-Coffinet||Chassagne-Montrachet|Bourgogne|B
+Domaine Thomas Morey||Chassagne-Montrachet|Bourgogne|B
+Domaine Alain Chavy||Puligny-Montrachet|Bourgogne|B
+Domaine François Carillon||Puligny-Montrachet|Bourgogne|B
+Domaine de Villaine||Bouzeron|Bourgogne|B
+Domaine Vincent Dureuil-Janthial||Rully|Bourgogne|B
+Domaine François Lumpp||Givry|Bourgogne|R
+Domaine Jean-Marc Brocard||Chablis|Bourgogne|B
+Domaine Samuel Billaud||Chablis|Bourgogne|B
+Domaine Alice et Olivier De Moor||Chablis|Bourgogne|B
+Domaine Gilbert Picq||Chablis|Bourgogne|B
+Domaine Thomas Pico||Chablis|Bourgogne|B
+Domaine Bessin-Tremblay||Chablis|Bourgogne|B
+Domaine Jean Collet||Chablis|Bourgogne|B
+Domaine Barat||Chablis|Bourgogne|B
+Domaine des Héritiers du Comte Lafon||Mâcon-Villages|Bourgogne|B
+Domaine de la Bongran||Viré-Clessé|Bourgogne|B
+Domaine Guillot-Broux||Mâcon-Villages|Bourgogne|B
+Domaine Valette||Pouilly-Fuissé|Bourgogne|B
+Domaine Barraud||Pouilly-Fuissé|Bourgogne|B
+Domaine Jules Desjourneys||Pouilly-Fuissé|Bourgogne|B
+Domaine Saumaize-Michelin||Pouilly-Fuissé|Bourgogne|B
+Domaine Guy Breton||Morgon|Beaujolais|R
+Domaine Jean-Claude Lapalu||Brouilly|Beaujolais|R
+Domaine Julien Sunier||Fleurie|Beaujolais|R
+Domaine Julie Balagny||Fleurie|Beaujolais|R
+Domaine Anne-Sophie Dubois||Fleurie|Beaujolais|R
+Domaine Paul-Henri Thillardon||Chénas|Beaujolais|R
+Domaine Richard Rottiers||Moulin-à-Vent|Beaujolais|R
+Domaine Daniel Bouland||Morgon|Beaujolais|R
+Domaine Jean-Louis Dutraive||Fleurie|Beaujolais|R
+Domaine de la Grand'Cour||Fleurie|Beaujolais|R
+Domaine Chamonard||Morgon|Beaujolais|R
+Domaine Mee Godard||Morgon|Beaujolais|R
+Domaine Hervé Souhaut||Saint-Joseph|Vallée du Rhône|R
+Domaine Jean-Michel Gerin||Côte-Rôtie|Vallée du Rhône|R
+Domaine Clusel-Roch||Côte-Rôtie|Vallée du Rhône|R
+Domaine Pierre Gaillard||Côte-Rôtie|Vallée du Rhône|R
+Domaine Patrick Jasmin||Côte-Rôtie|Vallée du Rhône|R
+Domaine Bernard Levet||Côte-Rôtie|Vallée du Rhône|R
+Domaine François Villard||Condrieu|Vallée du Rhône|B
+Domaine André Perret||Condrieu|Vallée du Rhône|B
+Domaine Pierre-Jean Villa||Saint-Joseph|Vallée du Rhône|R
+Domaine Romaneaux-Destezet||Saint-Joseph|Vallée du Rhône|R
+Domaine Faury||Saint-Joseph|Vallée du Rhône|R
+Domaine Bernard Faurie||Hermitage|Vallée du Rhône|R
+Domaine Marc Sorrel||Hermitage|Vallée du Rhône|R
+Domaine Yann Chave||Crozes-Hermitage|Vallée du Rhône|R
+Domaine Dard et Ribo||Crozes-Hermitage|Vallée du Rhône|R
+Domaine Franck Balthazar||Cornas|Vallée du Rhône|R
+Domaine Vincent Paris||Cornas|Vallée du Rhône|R
+Domaine Matthieu Barret||Cornas|Vallée du Rhône|R
+Domaine du Coulet||Cornas|Vallée du Rhône|R
+Domaine Guillaume Gilles||Cornas|Vallée du Rhône|R
+Domaine de Saint-Préfert Collection Charles Giraud|Domaine Saint-Préfert|Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine Clos du Caillou||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine de la Barroche||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine de Villeneuve||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine Raymond Usseglio||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine Pierre Usseglio||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine Bosquet des Papes||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine de la Solitude||Châteauneuf-du-Pape|Vallée du Rhône|R
+Domaine Grand Veneur||Châteauneuf-du-Pape|Vallée du Rhône|R
+Château de Saint-Cosme Le Claux|Château de Saint Cosme|Gigondas|Vallée du Rhône|R
+Domaine du Cayron||Gigondas|Vallée du Rhône|R
+Domaine Raspail-Ay||Gigondas|Vallée du Rhône|R
+Domaine de Montvac||Vacqueyras|Vallée du Rhône|R
+Domaine Le Sang des Cailloux||Vacqueyras|Vallée du Rhône|R
+Domaine Marcel Richaud||Cairanne|Vallée du Rhône|R
+Domaine de l'Oratoire Saint-Martin||Cairanne|Vallée du Rhône|R
+Domaine Viret||Côtes du Rhône Villages|Vallée du Rhône|R
+Domaine de la Soumade||Rasteau|Vallée du Rhône|R
+Domaine Gourt de Mautens||Rasteau|Vallée du Rhône|R
+Château des Tours||Vacqueyras|Vallée du Rhône|R
+Domaine Éric Texier||Côtes du Rhône|Vallée du Rhône|R
+Domaine de Fondrèche||Ventoux|Vallée du Rhône|R
+Château Pesquié||Ventoux|Vallée du Rhône|R
+Château de la Canorgue||Luberon|Vallée du Rhône|R
+Château Mourgues du Grès||Costières de Nîmes|Vallée du Rhône|R
+Domaine de l'Anglore||Tavel|Vallée du Rhône|Ro
+Château d'Aqueria||Tavel|Vallée du Rhône|Ro
+Domaine Ostertag Muenchberg|Domaine Ostertag|Alsace Grand Cru Muenchberg|Alsace|B
+Domaine Rietsch||Alsace|Alsace|B
+Domaine Pierre Frick||Alsace|Alsace|B
+Domaine Christian Binner||Alsace|Alsace|B
+Domaine Jean-Pierre Frick||Alsace|Alsace|B
+Domaine Gérard Schueller||Alsace|Alsace|B
+Domaine Valentin Zusslin||Alsace|Alsace|B
+Domaine Barmès-Buecher||Alsace|Alsace|B
+Domaine Agathe Bursin||Alsace|Alsace|B
+Domaine Patrick Meyer||Alsace|Alsace|B
+Domaine Kumpf et Meyer||Alsace|Alsace|B
+Domaine Mittnacht Frères||Alsace|Alsace|B
+Domaine Schlumberger||Alsace|Alsace|B
+Domaine Rolly Gassmann||Alsace|Alsace|B
+Domaine Marc Kreydenweiss||Alsace|Alsace|B
+Domaine André Ostertag||Alsace|Alsace|B
+Domaine Albert Seltz||Alsace|Alsace|B
+Domaine Jean Sipp||Alsace|Alsace|B
+Domaine Dirler-Cadé||Alsace|Alsace|B
+Domaine Léon Boesch||Alsace|Alsace|B
+Ulysse Collin|Ulysse Collin|Champagne|Champagne|E|NM
+Cédric Bouchard Roses de Jeanne|Roses de Jeanne|Champagne|Champagne|E
+Jérôme Prévost La Closerie|Jérôme Prévost|Champagne|Champagne|E|NM
+Emmanuel Brochet|Emmanuel Brochet|Champagne|Champagne|E|NM
+Marie-Courtin|Marie-Courtin|Champagne|Champagne|E
+Vouette et Sorbée|Vouette et Sorbée|Champagne|Champagne|E|NM
+Georges Laval|Georges Laval|Champagne|Champagne|E|NM
+Pierre Péters Cuvée de Réserve|Pierre Péters|Champagne|Champagne|E|NM
+Les Chétillons|Pierre Péters|Champagne|Champagne|E
+Jacques Lassaigne Les Vignes de Montgueux|Jacques Lassaigne|Champagne|Champagne|E|NM
+Benoît Lahaye|Benoît Lahaye|Champagne|Champagne|E|NM
+Laherte Frères Ultradition|Laherte Frères|Champagne|Champagne|E|NM
+Savart L'Ouverture|Savart|Champagne|Champagne|E|NM
+David Léclapart|David Léclapart|Champagne|Champagne|E
+Frédéric Savart|Savart|Champagne|Champagne|E|NM
+Bollinger Vieilles Vignes Françaises|Bollinger|Champagne|Champagne|E
+Krug Collection|Krug|Champagne|Champagne|E
+Charles Heidsieck Blanc des Millénaires|Charles Heidsieck|Champagne|Champagne|E
+Salon Le Mesnil|Salon|Champagne|Champagne|E
+Delamotte Collection|Delamotte|Champagne|Champagne|E
+Diebolt-Vallois Fleur de Passion|Diebolt-Vallois|Champagne|Champagne|E
+Paul Bara Brut Réserve|Paul Bara|Champagne|Champagne|E|NM
+Ruppert-Leroy|Ruppert-Leroy|Champagne|Champagne|E|NM
+Bérêche Le Cran|Bérêche et Fils|Champagne|Champagne|E
+Marguet Shaman|Marguet|Champagne|Champagne|E|NM
+Fleury Brut Blanc de Noirs|Fleury|Champagne|Champagne|E|NM
+Coteaux Champenois||Coteaux Champenois|Champagne|R
+Rosé des Riceys||Rosé des Riceys|Champagne|Ro
+Ratafia de Champagne||Ratafia de Champagne|Champagne|L|NM
+Château Le Puy||Côtes de Bordeaux Francs|Bordeaux|R
+Château Meylet||Saint-Émilion Grand Cru|Bordeaux|R
+Château Tertre Roteboeuf Roc de Cambes|Château Tertre Rôtebœuf|Côtes de Bourg|Bordeaux|R
+Château Pierre Bise||Anjou|Val de Loire|R
+Château Gombaude-Guillot||Pomerol|Bordeaux|R
+Clos Puy Arnaud||Castillon Côtes de Bordeaux|Bordeaux|R
+Château Planquette||Médoc|Bordeaux|R
+Château Moulin Saint-Georges||Saint-Émilion Grand Cru|Bordeaux|R
+Château Gaby||Canon-Fronsac|Bordeaux|R
+Château Moulin Pey-Labrie||Canon-Fronsac|Bordeaux|R
+Château Cantelauze||Pomerol|Bordeaux|R
+Château Clos du Clocher||Pomerol|Bordeaux|R
+Château Le Gay La Fleur||Pomerol|Bordeaux|R
+Château Bellevue Mondotte||Saint-Émilion Grand Cru|Bordeaux|R
+Château Fleur de Lisse||Saint-Émilion Grand Cru|Bordeaux|R
+Château Pindefleurs||Saint-Émilion Grand Cru|Bordeaux|R
+Château de Fargues Blanc|Château de Fargues|Sauternes|Bordeaux|L
+Château Haut-Bergeron||Sauternes|Bordeaux|L
+Château Closiot||Barsac|Bordeaux|L
+Château Reynon||Cadillac Côtes de Bordeaux|Bordeaux|R
+Château Clos Floridène Rouge|Clos Floridène|Graves|Bordeaux|R
+Château Loupiac-Gaudiet||Loupiac|Bordeaux|L
+Château Cérons||Cérons|Bordeaux|L
+Domaine de Chevalier Esprit de Chevalier|Domaine de Chevalier|Pessac-Léognan|Bordeaux|R
+Domaine Pierre Overnoy||Arbois Pupillin|Jura|B
+Domaine Léon Barral||Faugères|Languedoc|R
+Domaine Alain Chabanon||Languedoc|Languedoc|R
+Mas Haut-Buis||Terrasses du Larzac|Languedoc|R
+Domaine de Montcalmès||Terrasses du Larzac|Languedoc|R
+La Pèira||Terrasses du Larzac|Languedoc|R
+Domaine Ledogar||Corbières|Languedoc|R
+Domaine Jean-Baptiste Sénat||Minervois|Languedoc|R
+Clos du Rouge Gorge||Côtes Catalanes|Roussillon|R
+Domaine Matassa||Côtes Catalanes|Roussillon|B
+Domaine Le Soula||Côtes Catalanes|Roussillon|B
+Domaine Olivier Pithon||Côtes du Roussillon|Roussillon|R
+Domaine du Mas Blanc||Banyuls|Roussillon|L
+Coume del Mas||Collioure|Roussillon|R
+Domaine Vial-Magnères||Banyuls|Roussillon|L
+Domaine Jean-Louis Denois||Limoux|Languedoc|E
+Domaine Elian Da Ros||Côtes du Marmandais|Sud-Ouest|R
+Domaine Plageoles||Gaillac|Sud-Ouest|B
+Domaine Causse Marines||Gaillac|Sud-Ouest|B
+Domaine Cosse Maisonneuve||Cahors|Sud-Ouest|R
+Château Lamartine||Cahors|Sud-Ouest|R
+Domaine Arretxea||Irouléguy|Sud-Ouest|R
+Domaine Ilarria||Irouléguy|Sud-Ouest|R
+Clos Joliette||Jurançon|Sud-Ouest|L
+Domaine Charles Hours||Jurançon|Sud-Ouest|L
+Domaine Labranche Laffont||Madiran|Sud-Ouest|R
+Château d'Aydie||Madiran|Sud-Ouest|R
+Domaine Camin Larredya||Jurançon|Sud-Ouest|B
+Château Tour des Gendres||Bergerac|Sud-Ouest|R
+Domaine de l'Ancienne Cure||Bergerac|Sud-Ouest|R
+Domaine du Cros||Marcillac|Sud-Ouest|R
+Domaine de Souch||Jurançon|Sud-Ouest|L
+Entraygues et Le Fel||Entraygues-Le Fel|Sud-Ouest|B
+Château de Bellet||Bellet|Provence|B
+Bellet||Bellet|Provence|B
+Domaine de la Tour du Bon||Bandol|Provence|R
+Domaine du Gros'Noré||Bandol|Provence|R
+Domaine Hauvette||Les Baux-de-Provence|Provence|R
+Château de Roquefort||Côtes de Provence|Provence|R
+Clos Cibonne||Côtes de Provence|Provence|Ro
+Domaine Saint André de Figuière||Côtes de Provence|Provence|Ro
+Château Vignelaure||Coteaux d'Aix-en-Provence|Provence|R
+Domaine Richeaume||Côtes de Provence|Provence|R
+Domaine Yves Leccia||Patrimonio|Corse|R
+Domaine Giudicelli||Patrimonio|Corse|B
+Clos Signadore||Patrimonio|Corse|R
+Domaine Gentile||Patrimonio|Corse|R
+Domaine de Torraccia||Corse Porto-Vecchio|Corse|R
+Clos Venturi||Vin de Corse|Corse|R
+Muscat du Cap Corse||Muscat du Cap Corse|Corse|L
+Domaine Pinson||Chablis|Bourgogne|B
+Domaine Bernard Defaix||Chablis|Bourgogne|B
+Domaine Goisot||Saint-Bris|Bourgogne|B
+Saint-Bris||Saint-Bris|Bourgogne|B
+Domaine Leroy Bourgogne|Domaine Leroy|Bourgogne|Bourgogne|R
+Château de Chamirey||Mercurey|Bourgogne|R
+Domaine Faiveley Mercurey|Domaine Faiveley|Mercurey|Bourgogne|R
+Château de Pommard||Pommard|Bourgogne|R
+Château de Meursault||Meursault|Bourgogne|B
+Château de Santenay||Santenay|Bourgogne|R
+Hospices de Beaune||Beaune|Bourgogne|R
+Domaine Huber-Verdereau||Volnay|Bourgogne|R
+Vega Sicilia Valbuena 5°|Vega Sicilia|Ribera del Duero|Espagne|R
+Alión|Vega Sicilia|Ribera del Duero|Espagne|R
+Flor de Pingus|Dominio de Pingus|Ribera del Duero|Espagne|R
+Aalto||Ribera del Duero|Espagne|R
+Clos Mogador||Priorat|Espagne|R
+Contador|Benjamin Romeo|Rioja|Espagne|R
+Remírez de Ganuza||Rioja|Espagne|R
+Artadi||Rioja|Espagne|R
+Bodegas Roda||Rioja|Espagne|R
+Telmo Rodríguez||Rioja|Espagne|R
+Raúl Pérez||Bierzo|Espagne|R
+Descendientes de J. Palacios||Bierzo|Espagne|R
+Equipo Navazos||Jerez|Espagne|B|NM
+Valdespino||Jerez|Espagne|B|NM
+Tío Pepe||Jerez|Espagne|B|NM
+Pedro Ximénez||Jerez|Espagne|L|NM
+Gravner||Venezia Giulia|Frioul, Italie|B
+Radikon||Venezia Giulia|Frioul, Italie|B
+Josko Gravner Ribolla|Gravner|Venezia Giulia|Frioul, Italie|B
+Bartolo Mascarello||Barolo|Piémont, Italie|R
+Giuseppe Rinaldi||Barolo|Piémont, Italie|R
+Roagna||Barbaresco|Piémont, Italie|R
+Produttori del Barbaresco||Barbaresco|Piémont, Italie|R
+Vietti||Barolo|Piémont, Italie|R
+Elio Altare||Barolo|Piémont, Italie|R
+G.D. Vajra||Barolo|Piémont, Italie|R
+Barbera d'Alba||Barbera d'Alba|Piémont, Italie|R
+Nebbiolo Langhe||Langhe|Piémont, Italie|R
+Moscato d'Asti||Moscato d'Asti|Piémont, Italie|E
+Soldera Case Basse||Toscana IGT|Toscane, Italie|R
+Poggio di Sotto||Brunello di Montalcino|Toscane, Italie|R
+Il Poggione||Brunello di Montalcino|Toscane, Italie|R
+Castello dei Rampolla||Chianti Classico|Toscane, Italie|R
+Felsina||Chianti Classico|Toscane, Italie|R
+Isole e Olena||Chianti Classico|Toscane, Italie|R
+Tenuta di Valgiano||Colline Lucchesi|Toscane, Italie|R
+Frank Cornelissen||Etna|Sicile, Italie|R
+Benanti||Etna|Sicile, Italie|B
+COS||Cerasuolo di Vittoria|Sicile, Italie|R
+Passopisciaro||Etna|Sicile, Italie|R
+Arianna Occhipinti||Sicilia|Sicile, Italie|R
+Valentini||Trebbiano d'Abruzzo|Abruzzes, Italie|B
+Emidio Pepe||Montepulciano d'Abruzzo|Abruzzes, Italie|R
+Quinta do Crasto||Douro|Portugal|R
+Niepoort||Douro|Portugal|R
+Quinta do Vale Meão||Douro|Portugal|R
+Quinta do Vesúvio||Porto|Portugal|L
+Porto Colheita||Porto|Portugal|L
+Keller G-Max|Weingut Keller|Rheinhessen|Allemagne|B
+Weingut Keller||Rheinhessen|Allemagne|B
+Dönnhoff||Nahe|Allemagne|B
+Emrich-Schönleber||Nahe|Allemagne|B
+Weingut Schäfer-Fröhlich||Nahe|Allemagne|B
+Clemens Busch||Mosel|Allemagne|B
+Weingut Wittmann||Rheinhessen|Allemagne|B
+Weingut Knoll||Wachau|Autriche|B
+F.X. Pichler||Wachau|Autriche|B
+Weingut Prager||Wachau|Autriche|B
+Weingut Hirtzberger||Wachau|Autriche|B
+Weingut Bründlmayer||Kamptal|Autriche|B
+Moric||Burgenland|Autriche|R
+Tokaji Eszencia||Tokaj|Hongrie|L
+Royal Tokaji||Tokaj|Hongrie|L
+Disznókő||Tokaj|Hongrie|L
+Château Kefraya||Bekaa|Liban|R
+Domaine de Tourelles||Bekaa|Liban|R
+Sine Qua Non||Californie|Californie|R
+Kosta Browne||Sonoma Coast|Californie|R
+Littorai||Sonoma Coast|Californie|R
+Hanzell||Sonoma|Californie|B
+Au Bon Climat||Santa Barbara|Californie|R
+Domaine de la Côte||Sta. Rita Hills|Californie|R
+Heitz Cellar Martha's Vineyard|Heitz Cellar|Napa Valley|Californie|R
+Shafer Hillside Select|Shafer|Napa Valley|Californie|R
+Spottswoode||Napa Valley|Californie|R
+Corison||Napa Valley|Californie|R
+Cayuse||Walla Walla|États-Unis|R
+Domaine Drouhin Oregon||Willamette Valley|États-Unis|R
+Eyrie Vineyards||Willamette Valley|États-Unis|R
+Leeuwin Estate Art Series Chardonnay|Leeuwin Estate|Margaret River|Australie|B
+Cullen Diana Madeline|Cullen|Margaret River|Australie|R
+Wendouree||Clare Valley|Australie|R
+Grosset Polish Hill|Grosset|Clare Valley|Australie|B
+Bass Phillip||Gippsland|Australie|R
+Craggy Range||Hawke's Bay|Nouvelle-Zélande|R
+Ata Rangi||Martinborough|Nouvelle-Zélande|R
+Sadie Family Columella|Sadie Family|Swartland|Afrique du Sud|R
+Mullineux||Swartland|Afrique du Sud|R
+Klein Constantia Vin de Constance|Klein Constantia|Constantia|Afrique du Sud|L
+Clos Apalta|Lapostolle|Colchagua|Chili|R
+Viñedo Chadwick||Puente Alto|Chili|R
+Zuccardi Finca Piedra Infinita|Zuccardi|Mendoza|Argentine|R
+Bodega Colomé||Salta|Argentine|R
+Catena Zapata Adrianna|Catena Zapata|Mendoza|Argentine|R`.split('\n').map(l=>{const [nom,domaine,appellation,region,c,f]=l.split('|');return {nom,domaine,appellation,region,couleur:CC[c]||'',nm:f==='NM'}});
+let LEARN=[];try{LEARN=JSON.parse(localStorage.getItem('cave-learn')||'[]')}catch(e){}
+const idx=e=>{if(!e._n){e._nn=norm(e.nom);e._n=norm([e.nom,e.domaine,e.appellation].join(' '))}return e};
+function rank(q,list,max){
+ const nq=norm(q),out=[];
+ for(const e of list){idx(e);let sc=-1;
+  if(e._nn.startsWith(nq))sc=0;else if(e._nn.split(' ').some(w=>w.startsWith(nq)))sc=1;else if(e._n.includes(nq))sc=2;else if(fuzzy(q,e._nn))sc=3;else if(fuzzy(q,e._n))sc=4;
+  if(sc>=0)out.push([sc,e])}
+ return out.sort((x,y)=>x[0]-y[0]||x[1].nom.length-y[1].nom.length).slice(0,max).map(x=>x[1]);
+}
+
+/* illustration des plats */
+const FOOD=[[/hu[iî]tre/,'🦪'],[/homard|langouste|langoustine|crabe|crustac|crevette|gambas|saint.jacques|coquill/,'🦞'],[/sushi|sashimi|maki/,'🍣'],[/poisson|sole|bar\b|cabillaud|saumon|thon|turbot|lotte|dorade|truite|brochet|bouillabaisse|merlu/,'🐟'],[/fromage|comt[ée]|brie|camembert|roquefort|ch[eè]vre|munster|reblochon|beaufort|[ée]poisses|mont.d|parmesan|raclette|fondue/,'🧀'],[/champignon|c[eè]pe|morille|girolle|truffe/,'🍄'],[/agneau|gigot|souris/,'🍖'],[/gibier|chevreuil|sanglier|li[eè]vre|biche|faisan|perdreau|pigeon/,'🦌'],[/b[oœ]uf|c[oô]te|entrec[oô]te|steak|filet|tournedos|bourguignon|daube|viande rouge|rumsteck|tartare|onglet|bavette/,'🥩'],[/poulet|volaille|chapon|dinde|pintade|caille|coq/,'🍗'],[/canard|magret|confit|foie gras/,'🦆'],[/porc|cochon|jambon|charcuterie|saucisson|rillette|travers|andouill/,'🥓'],[/p[aâ]tes|risotto|lasagne|spaghetti|tagliatelle|ravioli/,'🍝'],[/pizza/,'🍕'],[/curry|tha[iï]|[ée]pic|tajine|couscous|indien/,'🍛'],[/chocolat/,'🍫'],[/tarte|dessert|g[aâ]teau|fruit|abricot|p[eê]che|poire|pomme|cr[eè]me br|macaron|clafoutis/,'🍰'],[/salade|l[ée]gume|ratatouille|asperge|v[ée]g[ée]/,'🥗'],[/ap[ée]ritif|tapas|gougère|amuse/,'🫒'],[/burger|barbecue|grillade|bbq/,'🍔'],[/oeuf|œuf|omelette/,'🍳'],[/soupe|velout/,'🥣']];
+function foodEmoji(x){if(x.emoji&&/\p{Extended_Pictographic}/u.test(x.emoji))return [...x.emoji].slice(0,2).join('');const t=String(x.plat||'').toLowerCase();for(const [r,e] of FOOD)if(r.test(t))return e;return '🍽️'}
+
+/* couleur de fond par grande région */
+const REG=[
+ ['Champagne','#F3E9CF',['champagne']],
+ ['Alsace','#F1EDC6',['alsace']],
+ ['Beaujolais','#F2DAE7',['beaujolais','morgon','fleurie','moulin a vent','brouilly','julienas','chenas','saint amour','chiroubles','regnie']],
+ ['Bourgogne','#E3DCF0',['bourgogne','chablis','beaune','nuits','gevrey','chambolle','vosne','meursault','montrachet','corton','macon','pouilly fuisse','pommard','volnay','mercurey','givry','rully','santenay','chambertin','musigny','vougeot','echezeaux','marsannay','fixin','saint aubin','saint veran','vire clesse','irancy','bouzeron','montagny','maranges','monthelie','auxey','ladoix','pernand','savigny','chorey','morey','tache','romanee','richebourg','grande rue','clos de tart','lambrays']],
+ ['Bordeaux','#F0D9DF',['bordeaux','medoc','pauillac','margaux','saint julien','saint estephe','pomerol','saint emilion','pessac','graves','sauternes','barsac','fronsac','listrac','moulis','entre deux mers','cotes de bourg','blaye','castillon']],
+ ['Vallée du Rhône','#F6DDCB',['rhone','chateauneuf','hermitage','ermitage','cote rotie','condrieu','cornas','saint joseph','gigondas','vacqueyras','rasteau','lirac','tavel','ventoux','luberon','costieres','cairanne','vinsobres','beaumes','saint peray','clairette de die','grillet']],
+ ['Val de Loire','#DCEAD8',['loire','sancerre','pouilly fume','vouvray','chinon','bourgueil','saumur','anjou','muscadet','savennieres','layon','touraine','montlouis','quarts de chaume','bonnezeaux','menetou','quincy','reuilly','jasnieres','cheverny']],
+ ['Provence','#F8DCD8',['provence','bandol','cassis','palette','baux','alpilles','aix']],
+ ['Languedoc-Roussillon','#F5E2C4',['languedoc','roussillon','minervois','corbieres','fitou','pic saint loup','faugeres','saint chinian','la clape','larzac','banyuls','maury','collioure','rivesaltes','limoux','picpoul','herault']],
+ ['Sud-Ouest','#ECE2D2',['sud ouest','cahors','madiran','jurancon','bergerac','monbazillac','gaillac','irouleguy','gascogne','fronton','marcillac','buzet','pecharmant','saussignac','pacherenc']],
+ ['Jura','#EDE7CC',['jura','arbois','chalon']],
+ ['Savoie','#D8E7F1',['savoie','apremont','chignin','mondeuse']],
+ ['Corse','#D3EBE8',['corse','ajaccio','patrimonio','figari']],
+];
+const ETR='#E3E7ED';
+function regionOf(b){
+ let t=' '+norm([b.region,b.appellation].join(' '))+' ';
+ if(t.trim()===''){const c=CAT.find(e=>idx(e)._nn===norm(b.nom));if(c)t=' '+norm([c.region,c.appellation].join(' '))+' '}
+ for(const [name,col,keys] of REG)if(keys.some(k=>t.includes(' '+k+' ')||t.includes(' '+k)))return {name,col};
+ return t.trim()?{name:'Autre',col:ETR}:{name:'',col:ETR};
+}
+const sk=s=>norm(s.nom)+'|'+norm(s.domaine||'');
+let sugT=null,sugAC=null,sugList=[],localSug=[],catSug=[],sugLoading=false;const sugCache=new Map();
+function hideSugg(){$('sugg').hidden=true;sugList=[];localSug=[];catSug=[];sugLoading=false;sugAC?.abort()}
+function drawSugg(){
+ const seen=new Set(),all=[];
+ for(const [arr,tag] of [[localSug,1],[catSug,0],[sugList,0]])for(const x of arr){const k=sk(x);if(seen.has(k))continue;seen.add(k);all.push({...x,_l:tag})}
+ const list=all.slice(0,7);window._sugAll=list;
+ $('sugg').hidden=!list.length&&!sugLoading;
+ $('sugg').innerHTML=list.map((s,i)=>`<button type="button" data-sug="${i}"><b>${esc(s.nom)}</b><span>${s._l?'Déjà dans votre cave · ':''}${esc([s.domaine,s.appellation,s.region,s.couleur,s.nm?'Non millésimé':''].filter(Boolean).join(' · '))}</span></button>`).join('')+(sugLoading?'<p class="more"><span class="spin"></span>Claude cherche d\'autres vins…</p>':'');
+}
+$('f-nom').addEventListener('input',()=>{
+ clearTimeout(sugT);sugAC?.abort();sugLoading=false;
+ for(const [k,val] of Object.entries(autoF))if($('f-'+k).value===val)$('f-'+k).value=k==='couleur'?'Rouge':'';autoF={};$('f-domaine').value='';
+ const q=$('f-nom').value.trim();
+ if(q.length<2||editId){hideSugg();return}
+ const mine=[],seen=new Set();for(const b of bottles){const k=sk(b);if(!seen.has(k)){seen.add(k);mine.push({nom:b.nom,domaine:b.domaine,appellation:b.appellation,region:b.region,couleur:b.couleur,nm:!!b.nm})}}
+ localSug=rank(q,mine,3);catSug=rank(q,LEARN.concat(CAT),6);autoNM(q);
+ const nq=norm(q);sugList=sugCache.get(nq)||[];
+ if(sample&&q.length>=3&&!sugCache.has(nq)){sugLoading=true;sugT=setTimeout(()=>suggest(q),350)}
+ drawSugg();
+});
+$('f-nom').addEventListener('blur',()=>setTimeout(()=>{if(!$('sugg').contains(document.activeElement))$('sugg').hidden=true},250));
+function parseLines(t){
+ return t.split('\n').map(l=>l.replace(/^[-*\d.\s]+/,'').split('|').map(x=>x.trim())).filter(p=>p.length>=5&&p[0]).map(([nom,domaine,appellation,region,couleur,f])=>({nom,domaine:domaine==='-'?'':domaine,appellation,region,couleur:['Rouge','Blanc','Rosé','Effervescent','Liquoreux'].includes(couleur)?couleur:'',nm:/^NM/i.test(f||'')}));
+}
+async function suggest(q){
+ sugAC?.abort();const ac=sugAC=new AbortController();
+ const nq=norm(q);
+ const prompt=`Quelqu'un tape le nom d'un vin pour l'ajouter à sa cave : "${q}". La saisie peut être sans accents, sans majuscules, incomplète ou avec des fautes de frappe ("chateau talbo" = Château Talbot). Donne jusqu'à 5 vins RÉELS qui correspondent le mieux, orthographe exacte avec accents. N'invente aucun vin.
+Format strict, une ligne par vin, rien d'autre, pas de titre :
+nom | domaine (ou -) | appellation | région | Rouge/Blanc/Rosé/Effervescent/Liquoreux | NM si le vin est vendu sans millésime (ex. champagne brut sans année, porto tawny), sinon M`;
+ try{
+  const done=t=>{if(ac.signal.aborted)return;const full=t.split('\n');full.pop();sugList=parseLines(full.join('\n')).slice(0,5);drawSugg()};
+  const r=await sample(prompt,{modelTier:'quick',signal:ac.signal,onText:({text})=>done(text)});
+  if(ac.signal.aborted)return;
+  sugList=parseLines(r?.text||'').slice(0,5);sugLoading=false;sugCache.set(nq,sugList);drawSugg();
+  const known=new Set(LEARN.concat(CAT).map(sk));
+  for(const x of sugList)if(!known.has(sk(x)))LEARN.unshift({nom:x.nom,domaine:x.domaine,appellation:x.appellation,region:x.region,couleur:x.couleur,nm:x.nm});
+  LEARN=LEARN.slice(0,600);try{localStorage.setItem('cave-learn',JSON.stringify(LEARN))}catch(e){}
+ }catch(e){if(!ac.signal.aborted){sugLoading=false;drawSugg()}}
+}
+let autoF={};
+function applyFields(s){
+ autoF={};for(const k of ['domaine','appellation','region','couleur'])if(s[k])autoF[k]=s[k];
+ for(const k of ['nom','domaine','appellation','region'])if(s[k]!=null&&s[k]!=='')$('f-'+k).value=s[k];
+ if(['Rouge','Blanc','Rosé','Effervescent','Liquoreux'].includes(s.couleur))$('f-couleur').value=s.couleur;
+ if(s.millesime)$('f-millesime').value=s.millesime;
+ if(s.nm!=null&&'nm' in s)setNM(!!s.nm,false);
+}
+$('sugg').addEventListener('click',e=>{const t=e.target.closest('[data-sug]');if(!t)return;applyFields((window._sugAll||[])[+t.dataset.sug]||{});hideSugg();$('f-millesime').focus()});
+
+/* vérification de la saisie */
+let checkedSig=null,checkFix=null;
+const readForm=()=>{const v={};for(const k of F)v[k]=$('f-'+k).value.trim();
+ v.millesime=formNM?null:(v.millesime?parseInt(v.millesime):null);v.nm=formNM;v.cadeau=$('f-cadeau').checked;if(v.cadeau)v.prix=null;v.qte=Math.max(0,parseInt(v.qte)||0);v.prix=v.prix?Math.round(parseFloat(v.prix.replace(',','.'))*100)/100:null;return v};
+function showCheck(title,items,btns,info){
+ const c=$('check');c.hidden=false;c.className=info?'info':'';
+ c.innerHTML=`<b>${esc(title)}</b>${items.length?`<ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="acts">${btns}</div>`;
+ c.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function localIssues(v){
+ const p=[];
+ if(!v.nom)p.push('Le nom du vin est obligatoire.');
+ if(v.millesime!=null&&(v.millesime<1900||v.millesime>YEAR))p.push(`Le millésime ${v.millesime} n'est pas possible (entre 1900 et ${YEAR}).`);
+ if(v.millesime!=null&&v.couleur!=='Effervescent'&&v.millesime>YEAR-1&&new Date().getMonth()<8)p.push(`Un millésime ${v.millesime} est rarement déjà en bouteille.`);
+ if(v.prix!=null&&(isNaN(v.prix)||v.prix<=0))p.push('Le prix d\'achat doit être positif.');
+ if(v.prix>20000)p.push('Le prix d\'achat semble très élevé, vérifiez la saisie.');
+ if(v.qte<1||v.qte>500)p.push('Le nombre de bouteilles doit être entre 1 et 500.');
+ if(v.date&&v.date>today())p.push('La date d\'achat est dans le futur.');
+ return p;
+}
+$('check').addEventListener('click',e=>{
+ const t=e.target.closest('[data-ck]');if(!t)return;
+ const k=t.dataset.ck;
+ if(k==='fix'&&checkFix){applyFields(checkFix);checkedSig=null;$('check').hidden=true}
+ else if(k==='force'){checkedSig=JSON.stringify(readForm());$('form').requestSubmit()}
+ else if(k==='merge'){const o=bottles.find(x=>x.id===t.dataset.id);if(o){const v=readForm();const nb={...o,qte:(o.qte|0)+v.qte,cells:[...(o.cells||[])]};nb.cells=nb.cells.concat(freeCells(v.qte));save(nb);$('ovForm').classList.remove('open');$('form').reset();$('check').hidden=true;openId=nb.id;renderSheet();toast(`${v.qte} bouteille${v.qte>1?'s':''} ajoutée${v.qte>1?'s':''}`)}}
+});
+let checking=false;
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();if(checking)return;
+ {const h=CAT.concat(LEARN).find(e=>idx(e)._nn===norm($('f-nom').value));if(h){if(!$('f-domaine').value&&h.domaine)$('f-domaine').value=h.domaine;if(!$('f-appellation').value&&h.appellation)$('f-appellation').value=h.appellation;if(!$('f-region').value&&h.region)$('f-region').value=h.region;if(h.couleur&&!colTouched)$('f-couleur').value=h.couleur}}
+ const v=readForm(),sig=JSON.stringify(v);
+ const bad=badFields(v);if(bad.length){markBad(bad);return}
+ const hard=[];
+ if(checkedSig!==sig){
+  if(!editId){
+   const key=o=>[norm(o.nom),norm(o.domaine),o.millesime||''].join('|');
+   const dup=bottles.find(o=>key(o)===key(v));
+   if(dup){checkedSig=null;showCheck('Ce vin est déjà dans votre cave',[`${dup.nom} ${dup.millesime||''} : ${dup.qte|0} en cave.`],`<button type="button" class="btn" data-ck="merge" data-id="${esc(dup.id)}">Ajouter à la ligne existante</button><button type="button" class="btn ghost" data-ck="force">Créer une ligne séparée</button>`,true);return}
+  }
+  const old=editId&&bottles.find(x=>x.id===editId);
+  const changed=!old||['nom','domaine','appellation','region','couleur','millesime','prix'].some(k=>String(old[k]??'')!==String(v[k]??''));
+  if(sample&&changed){
+   checking=true;$('fSave').innerHTML='<span class="spin"></span>Vérification…';
+   try{
+    const r=await sample.json(`Vérifie la cohérence de cette bouteille qu'on ajoute à sa cave, sans être pointilleux sur les détails mineurs. Les accents ou majuscules manquants ne sont pas des erreurs, mais propose quand même l'orthographe exacte dans la correction : ${JSON.stringify({vin:v.nom,domaine:v.domaine,appellation:v.appellation,region:v.region,couleur:v.couleur,millesime:v.nm?'non millésimé':v.millesime,format:v.format,prix_achat_euros:v.cadeau?'non achetée (pas de prix)':v.prix})}.
+Signale seulement les vrais problèmes : vin qui n'existe pas ou nom mal orthographié, domaine qui ne produit pas ce vin, appellation ou région erronée, couleur impossible pour ce vin, millésime impossible pour CE domaine ou CETTE cuvée (antérieur à la création du domaine ou à la première production de la cuvée, année où ce vin n'a pas été produit ou pas déclaré, comme Yquem 1974 ou 1992, une cuvée de prestige de champagne non déclarée cette année-là, ou pas encore commercialisé ; un millésime ancien d'un domaine historique, comme un Yquem 1890, est valable), prix d'achat très éloigné du prix habituel (donne la fourchette habituelle).
+Réponds uniquement en JSON : {"ok": true|false, "problemes": ["phrase courte en français", ...], "champs": [les champs en cause parmi "nom","appellation","region","couleur","millesime","prix"], "correction": {"nom":"...","domaine":"...","appellation":"...","region":"...","couleur":"...","millesime": nombre ou null} ou null}`,{modelTier:'quick'});
+    const pb=(Array.isArray(r?.problemes)?r.problemes:[]).map(String).slice(0,5).concat(hard);
+    if(r&&r.ok===false&&pb.length||hard.length){
+     checkFix=r?.correction&&typeof r.correction==='object'?r.correction:null;
+     {const ch=(Array.isArray(r?.champs)?r.champs:[]).map(String).filter(k=>['nom','appellation','region','couleur','millesime','prix'].includes(k));if(ch.length)markBad(ch)}
+     checkedSig=null;
+     showCheck('Petite vérification',pb,`${checkFix?'<button type="button" class="btn" data-ck="fix">Appliquer les corrections</button>':''}<button type="button" class="btn ghost" data-ck="force">Enregistrer quand même</button>`,false);
+     return;
+    }
+   }catch(err){/* vérification indisponible : on enregistre */}
+   finally{checking=false;$('fSave').textContent=editId?'Enregistrer':'Ajouter à la cave'}
+  }else if(hard.length){checkedSig=null;showCheck('Petite vérification',hard,'<button type="button" class="btn ghost" data-ck="force">Enregistrer quand même</button>',false);return}
+ }
+ checkedSig=null;$('check').hidden=true;hideSugg();
+ let b;
+ if(editId){
+  const old=bottles.find(x=>x.id===editId);b={...old,...v,photo:formPhoto,cells:[...(old.cells||[])]};
+  const key=o=>[o.nom,o.domaine,o.millesime,o.format].join('|');
+  if(b.cells.length>b.qte)b.cells=b.cells.slice(0,b.qte);
+  if(b.cells.length<b.qte){b.cells=b.cells.concat(freeCells(b.qte-b.cells.length))}
+  save(b);$('ovForm').classList.remove('open');openId=b.id;renderSheet();
+  if(key(old)!==key(b)&&sample)analyse(b.id,true);
+ }else{
+  b={id:uid(),...v,photo:formPhoto,cotes:[],bues:0,cree:today(),cells:freeCells(v.qte||1,preferCell)};if(!b.qte)b.qte=1;
+  save(b);$('ovForm').classList.remove('open');$('form').reset();openId=b.id;renderSheet();
+  if(sample)analyse(b.id,true).then(()=>ensurePhoto(b.id));else ensurePhoto(b.id);
+ }
+});
+
+/* ---------- événements ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-close]');if(!t)return;
+ if(t.hasAttribute('data-close')){t.closest('.ov').classList.remove('open');if(t.closest('#ovB')){openId=null;render()}return}
+ if(t.dataset.tab){setTab(t.dataset.tab);return}
+ if(t.dataset.v){view=t.dataset.v;animNext=true;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===t));render();return}
+ if(t.dataset.open){openId=t.dataset.open;renderSheet();return}
+ if(t.dataset.cell!=null){
+  const i=+t.dataset.cell,b=cellMap()[i];
+  if(moving){
+   if(b){toast('Cette case est occupée');return}
+   const m=bottles.find(x=>x.id===moving);if(m){const nb={...m,cells:[...(m.cells||[])]};nb.cells[nb.cells.length-1]=i;moving=null;save(nb)}return;
+  }
+  if(b){openId=b.id;renderSheet();render()}else openForm(null,i);
+  return;
+ }
+ const act=t.dataset.act;if(!act)return;
+ const b=bottles.find(x=>x.id===openId);if(!b)return;
+ if(act==='analyse')analyse(b.id,!b.analyse);
+ else if(act==='full')analyse(b.id,true);
+ else if(act==='newphoto'){toast('Recherche d\'une photo…');ensurePhoto(b.id,true)}
+ else if(act==='drink'){const nb={...b,cells:[...(b.cells||[])]};nb.qte=(nb.qte|0)-1;if(nb.cells.length>nb.qte)nb.cells.pop();nb.bues=(nb.bues|0)+1;save(nb);toast('Santé ! Bouteille retirée de la cave');if(nb.qte<=0){openId=null;$('ovB').classList.remove('open')}}
+ else if(act==='add1'){const nb={...b,cells:[...(b.cells||[])]};nb.qte=(nb.qte|0)+1;nb.cells=nb.cells.concat(freeCells(1));save(nb)}
+ else if(act==='edit')openForm(b);
+ else if(act==='del'){
+  if(t.dataset.sure){removeB(b.id);openId=null;$('ovB').classList.remove('open');toast('Bouteille supprimée')}
+  else{t.dataset.sure=1;t.textContent='Confirmer la suppression'}
+ }
+});
+$('refreshAll').addEventListener('click',refreshAll);
+$('fab').addEventListener('click',()=>openForm(null));
+$('q').addEventListener('input',renderList);$('sort').addEventListener('change',renderList);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));openId=null;moving=null;render()}});
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o){o.classList.remove('open');if(o.id==='ovB'){openId=null;render()}}}));
+
+/* ---------- groupes région / pays pour le filtre ---------- */
+const COUNTRIES=[['Italie',['italie','toscane','piemont','venetie','sicile','frioul','abruzzes','pouilles','lombardie','barolo','barbaresco','chianti','brunello','amarone','prosecco','etna','bolgheri']],['Espagne',['espagne','rioja','priorat','ribera','jerez','bierzo','rias baixas','cava']],['Portugal',['portugal','porto','douro','madere','vinho verde']],['Allemagne',['allemagne','mosel','rheingau','rheinhessen','nahe','pfalz']],['Autriche',['autriche','wachau','kamptal','burgenland']],['Hongrie',['hongrie','tokaj']],['Liban',['liban','bekaa']],['États-Unis',['etats unis','californie','napa','sonoma','oregon','willamette','walla walla','santa barbara','santa cruz','sta rita']],['Australie',['australie','barossa','eden valley','clare valley','margaret river','gippsland','south australia']],['Nouvelle-Zélande',['nouvelle zelande','marlborough','central otago','hawke','martinborough']],['Afrique du Sud',['afrique du sud','stellenbosch','swartland','constantia']],['Argentine',['argentine','mendoza','salta']],['Chili',['chili','puente alto','colchagua','aconcagua']]];
+function groupOf(b){
+ const r=regionOf(b);if(r.name&&r.name!=='Autre')return r.name;
+ const t=' '+norm([b.region,b.appellation].join(' '))+' ';
+ for(const [c,keys] of COUNTRIES)if(keys.some(k=>t.includes(' '+k)))return c;
+ return t.trim()?'Autres':'Non renseignée';
+}
+function fillRegionFilter(){
+ const sel=$('regf'),cur=sel.value,src=view==='bues'?bottles.filter(b=>(b.bues|0)>0):active(),cnt={};
+ for(const b of src){const g=groupOf(b);cnt[g]=(cnt[g]||0)+(view==='bues'?(b.bues|0):(b.qte|0))}
+ const keys=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'fr'));
+ sel.innerHTML='<option value="">Toutes régions</option>'+keys.map(k=>`<option value="${esc(k)}">${esc(k)} (${cnt[k]})</option>`).join('');
+ sel.value=keys.includes(cur)?cur:'';sel.hidden=keys.length<2&&!sel.value;
+}
+$('regf').addEventListener('change',()=>{animNext=true;render()});
+
+/* ---------- localisation des vins ---------- */
+const APPC=[['saint julien',45.168,-0.737],['pauillac',45.199,-0.748],['margaux',45.04,-0.676],['saint estephe',45.263,-0.773],['haut medoc',45.1,-0.75],['listrac',45.07,-0.79],['moulis',45.06,-0.77],['medoc',45.35,-0.9],['pessac',44.75,-0.6],['sauternes',44.533,-0.343],['barsac',44.6,-0.35],['loupiac',44.62,-0.3],['cadillac',44.64,-0.32],['cerons',44.63,-0.33],['graves',44.6,-0.4],['lalande de pomerol',44.95,-0.2],['pomerol',44.93,-0.2],['saint emilion',44.894,-0.155],['canon fronsac',44.93,-0.3],['fronsac',44.92,-0.27],['castillon',44.85,-0.04],['francs',44.86,0.02],['cotes de bourg',45.04,-0.56],['blaye',45.13,-0.66],['entre deux mers',44.75,-0.3],['petit chablis',47.83,3.8],['chablis',47.814,3.798],['irancy',47.71,3.67],['saint bris',47.74,3.65],['marsannay',47.27,5.0],['fixin',47.24,4.97],['chambertin',47.226,4.968],['gevrey',47.226,4.968],['clos de tart',47.196,4.958],['lambrays',47.196,4.958],['clos de la roche',47.196,4.958],['clos saint denis',47.196,4.958],['morey',47.196,4.958],['bonnes mares',47.185,4.954],['musigny',47.185,4.954],['chambolle',47.185,4.954],['vougeot',47.175,4.963],['echezeaux',47.16,4.955],['romanee',47.16,4.955],['tache',47.16,4.955],['richebourg',47.16,4.955],['grande rue',47.16,4.955],['vosne',47.16,4.955],['hautes cotes de nuits',47.15,4.85],['cote de nuits',47.18,4.96],['nuits',47.137,4.95],['corton charlemagne',47.07,4.86],['corton',47.07,4.86],['aloxe',47.066,4.865],['ladoix',47.07,4.88],['pernand',47.08,4.85],['chorey',47.04,4.87],['savigny',47.06,4.82],['beaune',47.025,4.84],['pommard',47.008,4.795],['volnay',46.996,4.777],['monthelie',46.99,4.76],['auxey',46.98,4.74],['saint romain',46.99,4.7],['meursault',46.977,4.77],['batard',46.94,4.74],['chevalier montrachet',46.94,4.74],['criots',46.94,4.74],['bienvenues',46.94,4.74],['puligny',46.946,4.75],['chassagne',46.937,4.73],['montrachet',46.94,4.74],['saint aubin',46.954,4.72],['santenay',46.91,4.69],['maranges',46.88,4.63],['bouzeron',46.88,4.73],['rully',46.875,4.745],['mercurey',46.84,4.72],['givry',46.78,4.74],['montagny',46.72,4.74],['vire clesse',46.43,4.84],['pouilly fuisse',46.29,4.75],['saint veran',46.27,4.73],['macon',46.31,4.83],['morgon',46.16,4.65],['fleurie',46.19,4.7],['moulin a vent',46.2,4.72],['cote de brouilly',46.09,4.66],['brouilly',46.08,4.65],['julienas',46.24,4.71],['chenas',46.21,4.72],['saint amour',46.25,4.7],['chiroubles',46.18,4.66],['regnie',46.13,4.64],['beaujolais',46.05,4.6],['cote rotie',45.48,4.8],['condrieu',45.46,4.77],['chateau grillet',45.43,4.77],['saint joseph',45.17,4.82],['crozes',45.1,4.85],['hermitage',45.07,4.84],['ermitage',45.07,4.84],['cornas',44.96,4.85],['saint peray',44.95,4.84],['chateauneuf',44.056,4.833],['gigondas',44.164,5.004],['vacqueyras',44.14,4.98],['rasteau',44.23,4.99],['cairanne',44.23,4.93],['vinsobres',44.33,5.06],['beaumes',44.12,5.03],['lirac',44.04,4.69],['tavel',43.99,4.7],['ventoux',44.1,5.2],['luberon',43.83,5.3],['costieres',43.75,4.45],['clairette de die',44.75,5.37],['cotes du rhone',44.2,4.8],['pouilly fume',47.28,2.95],['sancerre',47.33,2.84],['menetou',47.23,2.49],['quincy',47.13,2.15],['reuilly',47.08,2.04],['vouvray',47.41,0.8],['montlouis',47.39,0.83],['chinon',47.17,0.24],['saint nicolas de bourgueil',47.29,0.12],['bourgueil',47.28,0.17],['saumur champigny',47.24,-0.03],['saumur',47.26,-0.08],['savennieres',47.38,-0.66],['quarts de chaume',47.33,-0.62],['bonnezeaux',47.3,-0.46],['layon',47.28,-0.55],['anjou',47.47,-0.55],['muscadet',47.13,-1.4],['jasnieres',47.69,0.48],['cheverny',47.5,1.46],['touraine',47.3,1.0],['schlossberg',48.14,7.27],['rangen',47.86,7.17],['muenchberg',48.4,7.37],['alsace',48.08,7.36],['riceys',47.99,4.37],['coteaux champenois',49.04,4.0],['champagne',49.04,3.96],['bandol',43.14,5.75],['cassis',43.21,5.54],['palette',43.5,5.5],['baux',43.74,4.8],['alpilles',43.75,4.9],['aix',43.6,5.4],['bellet',43.73,7.2],['cotes de provence',43.35,6.3],['mediterranee',43.4,6.1],['pic saint loup',43.78,3.81],['faugeres',43.57,3.18],['saint chinian',43.42,2.95],['minervois',43.3,2.6],['corbieres',43.0,2.7],['fitou',42.89,2.98],['la clape',43.15,3.1],['larzac',43.7,3.5],['limoux',43.05,2.22],['picpoul',43.4,3.53],['herault',43.6,3.6],['banyuls',42.48,3.13],['collioure',42.53,3.08],['maury',42.81,2.6],['rivesaltes',42.77,2.87],['catalanes',42.7,2.6],['roussillon',42.7,2.7],['languedoc',43.5,3.4],['cahors',44.45,1.44],['madiran',43.55,-0.06],['pacherenc',43.55,-0.05],['jurancon',43.29,-0.39],['monbazillac',44.79,0.49],['pecharmant',44.87,0.53],['saussignac',44.8,0.32],['bergerac',44.85,0.48],['gaillac',43.9,1.9],['irouleguy',43.18,-1.3],['fronton',43.84,1.39],['marcillac',44.47,2.47],['entraygues',44.65,2.57],['buzet',44.25,0.3],['marmandais',44.5,0.17],['gascogne',43.7,0.3],['pupillin',46.88,5.76],['arbois',46.9,5.77],['chateau chalon',46.75,5.63],['etoile',46.72,5.53],['jura',46.72,5.6],['ayze',46.08,6.43],['apremont',45.5,5.95],['chignin',45.52,6.02],['arbin',45.51,6.07],['allobroges',45.5,6.3],['savoie',45.55,6.0],['bugey',45.9,5.5],['patrimonio',42.7,9.36],['ajaccio',41.93,8.74],['figari',41.49,9.13],['porto vecchio',41.59,9.28],['cap corse',42.9,9.4],['corse',42.15,9.1],['bordeaux',44.84,-0.58],['bourgogne',47.05,4.85],
+['toscan',43.35,11.3],['bolgheri',43.23,10.6],['montalcino',43.05,11.49],['chianti',43.5,11.3],['piemont',44.6,8.0],['barolo',44.61,7.94],['barbaresco',44.73,8.08],['langhe',44.65,8.0],['asti',44.9,8.2],['venetie',45.5,11.0],['valpolicella',45.53,10.9],['sicil',37.6,14.2],['etna',37.75,15.0],['vittoria',36.95,14.53],['frioul',46.0,13.3],['venezia giulia',45.95,13.5],['abruzz',42.3,13.9],['pouilles',40.9,17.0],['manduria',40.4,17.63],['lombardie',45.6,10.0],['franciacorta',45.6,10.0],['prosecco',45.85,12.1],['rioja',42.45,-2.5],['ribera',41.65,-3.7],['priorat',41.2,0.8],['jerez',36.68,-6.13],['bierzo',42.6,-6.7],['rias baixas',42.4,-8.7],['cava',41.4,1.7],['douro',41.16,-7.6],['porto',41.15,-8.61],['madere',32.75,-16.95],['vinho verde',41.7,-8.4],['mosel',49.92,7.0],['rheingau',50.0,8.0],['rheinhessen',49.85,8.1],['nahe',49.8,7.75],['wachau',48.37,15.4],['kamptal',48.47,15.68],['burgenland',47.6,16.6],['tokaj',48.12,21.4],['bekaa',33.85,35.9],['napa',38.5,-122.35],['sonoma',38.5,-122.8],['santa barbara',34.6,-120.1],['sta rita',34.65,-120.4],['santa cruz',37.2,-122.1],['willamette',45.1,-123.1],['walla walla',46.06,-118.3],['californie',38.0,-121.0],['barossa',-34.5,138.95],['eden valley',-34.6,139.1],['clare valley',-33.83,138.6],['margaret river',-33.95,115.07],['gippsland',-38.0,146.5],['south australia',-34.6,138.8],['marlborough',-41.5,173.9],['central otago',-45.0,169.2],['hawke',-39.6,176.8],['martinborough',-41.2,175.45],['stellenbosch',-33.93,18.86],['swartland',-33.35,18.73],['constantia',-34.02,18.42],['mendoza',-32.9,-68.8],['salta',-24.8,-65.4],['puente alto',-33.6,-70.57],['colchagua',-34.6,-71.2],['aconcagua',-32.8,-70.6],
+['val de loire',47.3,0.5],['loire',47.3,0.5],['vallee du rhone',44.6,4.8],['rhone',44.6,4.8],['provence',43.4,6.0],['sud ouest',44.0,0.5],['italie',43.0,12.0],['espagne',41.6,-3.9],['portugal',41.0,-8.0],['allemagne',50.0,7.8],['autriche',48.2,16.0],['hongrie',48.1,21.4],['liban',33.85,35.9],['etats unis',38.0,-121.0],['australie',-34.5,138.9],['nouvelle zelande',-41.5,173.9],['afrique du sud',-33.9,18.9],['argentine',-32.9,-68.8],['chili',-33.6,-70.6]];
+function locOf(b){
+ if(b.geo&&isFinite(b.geo.lat)&&isFinite(b.geo.lon))return {lat:b.geo.lat,lon:b.geo.lon,exact:true};
+ let t=' '+norm([b.appellation,b.region].join(' '))+' ';
+ if(t.trim()===''){const c=CAT.find(e=>idx(e)._nn===norm(b.nom));if(c)t=' '+norm([c.appellation,c.region].join(' '))+' '}
+ for(const [k,lat,lon] of APPC)if(t.includes(' '+k))return {lat,lon,exact:false};
+ return null;
+}
+let locating=false;
+async function locateMissing(){
+ if(locating||!sample)return;
+ const todo=bottles.filter(b=>!b.geo&&!b.geoTried).slice(0,25);if(!todo.length)return;
+ locating=true;$('mapMsg').innerHTML='<span class="spin"></span>Localisation des domaines…';
+ try{
+  const list=todo.map((b,i)=>`${i+1}. ${[b.domaine,b.nom,b.appellation,b.region].filter(Boolean).join(', ')}`).join('\n');
+  const r=await sample.json(`Pour chaque vin ci-dessous, donne les coordonnées GPS approximatives du domaine ou du château qui le produit (son chai ou sa propriété). Si le producteur est inconnu, donne le centre de l'appellation.\n${list}\nRéponds uniquement en JSON : {"lieux":[{"n": numéro, "lat": nombre, "lon": nombre, "lieu": "commune"}]}`,{modelTier:'quick'});
+  for(const x of (Array.isArray(r?.lieux)?r.lieux:[])){
+   const b0=todo[(x.n|0)-1];if(!b0)continue;const lat=+x.lat,lon=+x.lon;
+   const b=bottles.find(y=>y.id===b0.id);if(!b)continue;
+   if(isFinite(lat)&&isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180)save({...b,geo:{lat:Math.round(lat*1e4)/1e4,lon:Math.round(lon*1e4)/1e4,lieu:String(x.lieu||'').slice(0,60)}});
+  }
+  for(const b0 of todo){const b=bottles.find(y=>y.id===b0.id);if(b&&!b.geo)save({...b,geoTried:true})}
+ }catch(e){}
+ locating=false;$('mapMsg').textContent='';drawMarkers();
+}
+
+/* ---------- carte ---------- */
+let map=null,mlayer=null,geoData=null,mapLoading=false;
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function ensureMap(){
+ if(map||mapLoading)return;mapLoading=true;
+ $('mapMsg').innerHTML='<span class="spin"></span>Chargement de la carte…';
+ try{
+  const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l);
+  const CK=(window.APP_CONFIG||{}).CARTO_KEY;
+  const [gj]=await Promise.all([CK?null:fetch('geo.json').then(r=>r.json()),window.L?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js')]);
+  geoData=gj;
+  map=L.map('map',{zoomControl:false,attributionControl:!!CK,minZoom:2,maxZoom:14,zoomSnap:.25,worldCopyJump:false}).setView([46.6,2.4],5.4);
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  if(CK)L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key='+encodeURIComponent(CK),{subdomains:'abcd',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+  if(!CK)L.geoJSON(gj,{interactive:false,style:f=>f.properties.fr?{className:'frp',weight:1.2,fillOpacity:1}:{className:'wp',weight:.6,fillOpacity:1}}).addTo(map);
+  const labels=L.layerGroup();if(!CK)labels.addTo(map);
+  for(const [name,col,keys] of REG){const k=APPC.find(a=>a[0]===norm(name)||a[0]===norm(name).replace('vallee du ','').replace('val de ',''));const p=k||{Bordeaux:['',44.9,-0.5],Bourgogne:['',47.05,4.85],'Languedoc-Roussillon':['',43.3,3.0],'Sud-Ouest':['',44.0,0.5]}[name];if(!p)continue;
+   L.marker([p[1],p[2]],{interactive:false,icon:L.divIcon({className:'rlab',html:`<span style="--rg:${col}">${esc(name)}</span>`,iconSize:null})}).addTo(labels)}
+  map.on('zoomend',()=>{$('map').classList.toggle('zin',map.getZoom()>=8)});
+  mlayer=L.layerGroup().addTo(map);
+  $('mapMsg').textContent='';
+ }catch(e){$('mapMsg').textContent='Impossible de charger la carte pour le moment.'}
+ mapLoading=false;
+}
+function drawMarkers(){
+ if(!map)return;mlayer.clearLayers();
+ const groups=new Map();let none=0;
+ for(const b of active()){const p=locOf(b);if(!p){none++;continue}
+  const k=p.lat.toFixed(3)+','+p.lon.toFixed(3);if(!groups.has(k))groups.set(k,{p,list:[]});groups.get(k).list.push(b)}
+ const pts=[];
+ for(const {p,list} of groups.values()){
+  const n=list.reduce((s,b)=>s+(b.qte|0),0),rg=regionOf(list[0]).col,c=COL[list[0].couleur]||COL.Rouge;
+  const size=Math.min(54,30+Math.sqrt(n)*6);
+  const icon=L.divIcon({className:'mk',iconSize:[size,size],html:`<div class="mkb" style="--rg:${rg};--c:${c};--ring:${ringOf(list[0])};width:${size}px;height:${size}px">${bottleSVG(list[0]).replace('class="bimg"','class="mki"')}${n>1?`<b>${n}</b>`:''}</div>`});
+  const dom=[...new Set(list.map(b=>b.geo?.lieu||b.appellation||'').filter(Boolean))].slice(0,2).join(' · ');
+  const html=`<div class="pop"><small>${esc(dom)}</small>${list.map(b=>`<button data-open="${esc(b.id)}"><i style="background:${COL[b.couleur]||COL.Rouge}"></i><span><b>${esc(b.nom)}</b> ${esc(b.millesime||'NM')}<br><em>${esc(b.domaine||'')}${b.domaine?' · ':''}x${b.qte|0}</em></span></button>`).join('')}${p.exact?'':'<p>Position approximative : centre de l\'appellation</p>'}</div>`;
+  L.marker([p.lat,p.lon],{icon,riseOnHover:true}).bindPopup(html,{closeButton:false,maxWidth:260,minWidth:200,offset:[0,-size/2+4]}).addTo(mlayer);
+  pts.push([p.lat,p.lon]);
+ }
+ const tot=active().reduce((s,b)=>s+(b.qte|0),0),placed=tot-active().filter(b=>!locOf(b)).reduce((s,b)=>s+(b.qte|0),0);
+ const regs={};for(const b of active())if(locOf(b)){const g=groupOf(b);regs[g]=(regs[g]||0)+(b.qte|0)}
+ $('mapLeg').innerHTML=(tot?`<p class="mlt">${placed} bouteille${placed>1?'s':''} sur la carte${none?` · ${tot-placed} sans origine connue`:''}</p>`:'<p class="mlt">Ajoutez des bouteilles pour les voir apparaître sur la carte.</p>')+
+  `<div class="chips">${Object.entries(regs).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<button class="chip" data-zoom="${esc(g)}"><i style="background:${(REG.find(r=>r[0]===g)||[0,ETR])[1]}"></i>${esc(g)} <span>${n}</span></button>`).join('')}</div>`;
+ return pts;
+}
+let mapFitted=false;
+async function renderMap(){
+ await ensureMap();if(!map)return;
+ setTimeout(()=>map.invalidateSize(),50);
+ const pts=drawMarkers();
+ if(!mapFitted&&pts?.length){mapFitted=true;const fr=pts.filter(([a,o])=>a>41&&a<51.5&&o>-5.5&&o<10);const use=fr.length?fr:pts;if(use.length===1)map.setView(use[0],9);else map.fitBounds(use,{padding:[50,50],maxZoom:9})}
+ locateMissing();
+}
+document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(!z||!map)return;const g=z.dataset.zoom;const pts=active().filter(b=>groupOf(b)===g).map(locOf).filter(Boolean).map(p=>[p.lat,p.lon]);if(pts.length===1)map.flyTo(pts[0],10,{duration:.8});else if(pts.length)map.flyToBounds(pts,{padding:[60,60],maxZoom:11,duration:.8});scrollTo({top:0,behavior:'smooth'})});
+
+
+/* panneau recherche / région / tri */
+function syncFilt(){const on=$('tools').classList.contains('open');$('filtBtn').setAttribute('aria-expanded',on);$('filtDot').hidden=!($('q').value.trim()||$('regf').value||$('sort').value!=='nom');$('filtBtn').hidden=tab!=='vins'}
+$('filtBtn').addEventListener('click',()=>{$('tools').classList.toggle('open');syncFilt();if($('tools').classList.contains('open'))setTimeout(()=>$('q').focus({preventScroll:true}),200)});
+for(const id of ['q','regf','sort'])$(id).addEventListener('input',syncFilt);
+
+/* ---------- photos des bouteilles ---------- */
+async function ensurePhoto(id,force){
+ if(!window.findPhoto)return;const b0=bottles.find(x=>x.id===id);if(!b0)return;
+ if(!force&&(b0.photoUrl||b0.photo||b0.photoTried))return;
+ try{const url=await window.findPhoto({nom:b0.nom,domaine:b0.domaine,appellation:b0.appellation,millesime:b0.millesime,force:!!force});
+  const b=bottles.find(x=>x.id===id);if(!b)return;
+  if(url)save({...b,photoUrl:url,photo:force?null:b.photo,photoTried:true});else{save({...b,photoTried:true});if(force)toast('Aucune autre photo trouvée')}
+ }catch(e){if(force)toast('Recherche de photo impossible pour le moment')}
+}
+let photoQueueRun=false;
+async function photoQueue(){if(photoQueueRun)return;photoQueueRun=true;for(const b of active().filter(b=>!b.photo&&!b.photoUrl&&!b.photoTried).slice(0,8)){await ensurePhoto(b.id)}photoQueueRun=false}
+setTimeout(photoQueue,5000);
+/* ---------- export ---------- */
+function exportCave(){const blob=new Blob([JSON.stringify({exporte:new Date().toISOString(),bouteilles:bottles},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='2wine-ma-cave-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+document.addEventListener('click',e=>{if(e.target.closest('#exportBtn'))exportCave();if(e.target.closest('#logout')){e.preventDefault();window.appSignOut?.()}});
+let tab='vins',animNext=true;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function render(){
+ const A=animNext&&!calm.matches;animNext=false;
+ renderKpis(A&&tab==='stats');
+ $('vCarte').style.display=tab==='carte'?'block':'none';
+ $('vListe').style.display=tab==='vins'?'block':'none';
+ $('vStats').style.display=tab==='stats'?'block':'none';
+ if(tab==='carte')renderMap();else if(tab==='vins')renderList();else renderTop();
+ if(A){const box={carte:'mapLeg',vins:'list',stats:'vStats'}[tab];const el=$(box);el.classList.remove('anim');void el.offsetWidth;el.classList.add('anim');clearTimeout(render.t);render.t=setTimeout(()=>{el.classList.remove('anim')},1600)}
+ if(openId&&$('ovB').classList.contains('open'))renderSheet();
+ syncFilt();
+}
+function setTab(t){tab=t;animNext=true;document.querySelectorAll('.tabbar button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab===t));scrollTo({top:0});render()}
+render();initStore();initSample();
+}
+</script>
+</body>
+</html>

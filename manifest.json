@@ -1,0 +1,11 @@
+{
+  "name": "2Wine",
+  "short_name": "2Wine",
+  "description": "Ma cave à vin",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1ea",
+  "theme_color": "#f6f1ea",
+  "icons": [{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
