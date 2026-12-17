@@ -168,6 +168,7 @@
       e.code = status === 429 ? "rate_limited" : status === 401 ? "not_granted" : "error";
       throw e;
     }
+    if (data && data.model) console.log("2Wine analyse :", data.model, data.searched ? "avec recherche" : "sans recherche");
     return data || {};
   }
   function parseJSON(t) {
@@ -199,7 +200,9 @@
       new Promise(res => setTimeout(() => res({ data: null, error: { message: "aucune réponse du serveur après 2 minutes" } }), 120000))
     ]);
     if (error) { const d = await errText(error); showDiag("photo : " + d); throw new Error(d); }
-    return data && data.url ? data.url : null;
+    if (data && !(data.candidates || []).length && !data.url && data.note && /HTTP|délai|absent/.test(data.note)) showDiag("photo : " + data.note);
+    if (data && data.model) console.log("2Wine photo via", data.via);
+    return data && Array.isArray(data.candidates) ? data.candidates : (data && data.url ? [data.url] : []);
   };
 
   window.claude = { use: async name => ({ db, user, sample }[name] || null) };

@@ -658,6 +658,7 @@ footer{font-size:11px;letter-spacing:.04em;color:var(--mut)}
 .seg button:not([aria-pressed=true])::after{content:none!important}
 </style>
 <style>
+.tile img.bimg.cut,.shimg img.cut{mix-blend-mode:normal!important;filter:drop-shadow(0 10px 10px rgba(60,40,20,.2))!important}
 .tile img.bimg.prod{object-fit:contain;border:0!important;border-radius:0!important;height:86%!important;max-width:84%!important;bottom:10px!important;mix-blend-mode:multiply;filter:none}
 :root[data-theme=dark] .tile img.bimg.prod{mix-blend-mode:normal}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tile img.bimg.prod{mix-blend-mode:normal}}
@@ -810,7 +811,7 @@ function bottleSVG(b){
  const g=GLASS[b.couleur]||GLASS.Rouge,c=CAPS[b.couleur]||CAPS.Rouge;
  return `<svg class="bimg" viewBox="0 0 60 200" aria-hidden="true"><path d="M24 4h12v52c0 8 14 14 14 30v104a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V86c0-16 14-22 14-30z" fill="${g}"/><rect x="23" y="2" width="14" height="32" rx="2" fill="${c}"/><rect x="15" y="88" width="4" height="96" rx="2" fill="#fff" opacity=".22"/><rect x="13" y="112" width="34" height="50" rx="2" fill="#f7f2e8"/><rect x="18" y="122" width="24" height="2" fill="${c}"/><rect x="20" y="150" width="20" height="1.5" fill="#b9ae98"/><text x="30" y="141" text-anchor="middle" font-size="9" font-family="Georgia,serif" fill="#3a2a20">${esc(b.millesime||'')}</text></svg>`;
 }
-const bottleImg=b=>b.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(b.photo)?`<img class="bimg" src="${b.photo}" alt="">`:b.photoUrl&&/^https:\/\//.test(b.photoUrl)?`<img class="bimg prod" src="${esc(b.photoUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:bottleSVG(b);
+const bottleImg=b=>b.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(b.photo)?`<img class="bimg${b.photoCut?' prod cut':''}" src="${b.photo}" alt="">`:bottleSVG(b);
 function card(b,i){
  const c=lastCote(b),g=gainOf(b),a=apogee(b),bues=view==='bues';
  return `<button class="wc" style="--i:${Math.min(i|0,8)}" data-open="${esc(b.id)}"><div class="bd">
@@ -902,38 +903,46 @@ ${canAn?`<button class="btn wide" data-act="analyse" ${isBusy?'disabled':''}>${i
 /* ---------- analyse par Claude ---------- */
 async function analyse(id,full){
  if(!sample||busy.has(id))return false;
- let b=bottles.find(x=>x.id===id);if(!b)return false;
+ let b0=bottles.find(x=>x.id===id);if(!b0)return false;
  busy.add(id);render();
- const desc=[b.domaine,b.nom,b.appellation,b.region,b.couleur,b.millesime?'millésime '+b.millesime:'non millésimé',b.format||'75 cl'].filter(Boolean).join(', ');
- const prompt=`Tu es sommelier et spécialiste du marché du vin en France. Le vin : ${desc}.
-${canSearch?"Cherche sur le web le prix de vente actuel de CE vin et de CE millésime précis, dans ce format (cavistes en ligne, iDealwine, Wine-Searcher, Vivino, enchères). Retiens un prix médian réaliste en euros, TTC, à l'unité.":"Donne ta meilleure estimation du prix de marché actuel en euros, à l'unité."}
-Réponds uniquement par un objet JSON, sans texte autour :
-{"prix_marche": nombre ou null, "min": nombre ou null, "max": nombre ou null, "confiance": "faible" | "moyenne" | "élevée", "note_prix": "une phrase courte : sur quoi repose cette cote", "producteur": "nom du domaine ou de la maison qui produit ce vin, ou null", "lat": latitude GPS du domaine ou château (nombre), "lon": longitude GPS (nombre), "lieu": "commune du domaine"${full?`, "apogee_debut": année (entier), "apogee_fin": année (entier), "garde": "une ou deux phrases sur l'évolution du vin et quand l'ouvrir", "millesime_qualite": "médiocre" | "moyen" | "bon" | "très bon" | "exceptionnel" (qualité de ce millésime pour CE vin, son appellation et son terroir, d'après les guides et critiques), "millesime_note": "une ou deux phrases : météo de l'année dans cette région, ce que ça donne pour ce vin", "service": "température de service et carafage, en une phrase", "accords": [{"plat": "nom du plat", "pourquoi": "raison courte", "emoji": "un seul emoji de nourriture qui illustre le plat"}] (5 accords variés, du quotidien au festif, adaptés à ce vin précis)`:''}, "sources": [{"titre": "...", "url": "https://..."}]}`;
- try{
-  const r=await sample.json(prompt,{webSearch:canSearch,modelTier:'default'});
-  b=bottles.find(x=>x.id===id);if(!b)return false;
-  b={...b,cotes:[...(b.cotes||[])]};
+ const desc=[b0.domaine,b0.nom,b0.appellation,b0.region,b0.couleur,b0.millesime?'millésime '+b0.millesime:'non millésimé',b0.format||'75 cl'].filter(Boolean).join(', ');
+ // 1. Cote : recherche web (la plus lente), lancée tout de suite.
+ const pricePrompt=`Prix de vente actuel en France de ce vin : ${desc}. ${canSearch?"Cherche ce millésime précis dans ce format chez les cavistes en ligne, iDealwine, Wine-Searcher, Vivino, enchères.":""} Retiens un prix médian réaliste en euros TTC à l'unité.
+Réponds uniquement par un objet JSON : {"prix_marche": nombre ou null, "min": nombre ou null, "max": nombre ou null, "confiance": "faible" | "moyenne" | "élevée", "note_prix": "une phrase courte : sur quoi repose cette cote"}`;
+ // 2. Fiche du vin : sans recherche web, donc rapide.
+ const infoPrompt=`Tu es sommelier. Le vin : ${desc}. Réponds uniquement par un objet JSON :
+{"producteur": "domaine ou maison qui produit ce vin, ou null", "lat": latitude GPS du domaine (nombre), "lon": longitude GPS (nombre), "lieu": "commune du domaine"${full?`, "apogee_debut": année (entier), "apogee_fin": année (entier), "garde": "une ou deux phrases sur l'évolution du vin et quand l'ouvrir", "millesime_qualite": "médiocre" | "moyen" | "bon" | "très bon" | "exceptionnel", "millesime_note": "une ou deux phrases : météo de l'année dans cette région, ce que ça donne pour ce vin", "service": "température de service et carafage, en une phrase", "accords": [{"plat": "nom du plat", "pourquoi": "raison courte", "emoji": "un seul emoji de nourriture"}] (5 accords variés, du quotidien au festif)`:''}}`;
+ let stop=false,okAny=false;
+ const fail=e=>{if(e?.code==='rate_limited')stop=true;else if(e?.code==='not_granted'){sample=null}};
+ const applyPrice=r=>{
+  const b=bottles.find(x=>x.id===id);if(!b)return;const nb={...b,cotes:[...(b.cotes||[])]};
   const p=Number(r?.prix_marche);
   if(isFinite(p)&&p>0){
    const e={d:today(),p:Math.round(p*100)/100,min:+r.min||null,max:+r.max||null,conf:String(r.confiance||''),note:String(r.note_prix||'').slice(0,300)};
-   if(b.cotes.length&&b.cotes[b.cotes.length-1].d===e.d)b.cotes[b.cotes.length-1]=e;else b.cotes.push(e);
+   if(nb.cotes.length&&nb.cotes[nb.cotes.length-1].d===e.d)nb.cotes[nb.cotes.length-1]=e;else nb.cotes.push(e);
   }else toast('Aucun prix fiable trouvé pour ce vin');
-  {const la=+r?.lat,lo=+r?.lon;if(isFinite(la)&&isFinite(lo)&&la&&lo&&Math.abs(la)<=90&&Math.abs(lo)<=180)b.geo={lat:Math.round(la*1e4)/1e4,lon:Math.round(lo*1e4)/1e4,lieu:String(r.lieu||'').slice(0,60)}}
-  if(!b.domaine&&r?.producteur&&norm(r.producteur)!==norm(b.nom))b.domaine=String(r.producteur).slice(0,100);
-  if(Array.isArray(r?.sources))b.sources=r.sources.filter(s=>/^https:\/\//.test(s?.url||'')).slice(0,5).map(s=>({titre:String(s.titre||'').slice(0,120),url:String(s.url)}));
+  if(Array.isArray(r?.sources))nb.sources=r.sources.filter(s=>/^https:\/\//.test(s?.url||'')).slice(0,5).map(s=>({titre:String(s.titre||'').slice(0,120),url:String(s.url)}));
+  okAny=true;save(nb);
+ };
+ const applyInfo=r=>{
+  const b=bottles.find(x=>x.id===id);if(!b)return;const nb={...b};
+  {const la=+r?.lat,lo=+r?.lon;if(isFinite(la)&&isFinite(lo)&&la&&lo&&Math.abs(la)<=90&&Math.abs(lo)<=180)nb.geo={lat:Math.round(la*1e4)/1e4,lon:Math.round(lo*1e4)/1e4,lieu:String(r.lieu||'').slice(0,60)}}
+  if(!nb.domaine&&r?.producteur&&norm(r.producteur)!==norm(nb.nom))nb.domaine=String(r.producteur).slice(0,100);
   if(full){
    const d=parseInt(r?.apogee_debut),f=parseInt(r?.apogee_fin);
-   b.analyse={debut:d>1900?d:null,fin:f>1900?f:null,garde:String(r?.garde||'').slice(0,500),mq:MQ.includes(String(r?.millesime_qualite||'').toLowerCase())?String(r.millesime_qualite).toLowerCase():null,mqNote:String(r?.millesime_note||'').slice(0,500),service:String(r?.service||'').slice(0,200),
+   nb.analyse={debut:d>1700?d:null,fin:f>1700?f:null,garde:String(r?.garde||'').slice(0,500),mq:MQ.includes(String(r?.millesime_qualite||'').toLowerCase())?String(r.millesime_qualite).toLowerCase():null,mqNote:String(r?.millesime_note||'').slice(0,500),service:String(r?.service||'').slice(0,200),
     accords:(Array.isArray(r?.accords)?r.accords:[]).slice(0,6).map(x=>({plat:String(x?.plat||'').slice(0,100),pourquoi:String(x?.pourquoi||'').slice(0,200),emoji:String(x?.emoji||'').slice(0,8)})).filter(x=>x.plat)};
   }
-  busy.delete(id);save(b);return true;
- }catch(e){
-  busy.delete(id);render();
-  if(e?.code==='not_granted'){sample=null;render();toast('Analyse non autorisée')}
-  else if(e?.code==='rate_limited'){toast('Limite atteinte, réessayez plus tard');return 'stop'}
-  else toast('Analyse impossible pour le moment');
-  return false;
- }
+  okAny=true;save(nb);
+ };
+ const jobs=[sample.json(pricePrompt,{webSearch:canSearch,modelTier:'default'}).then(applyPrice,fail)];
+ if(full||!b0.geo)jobs.push(sample.json(infoPrompt,{modelTier:'quick'}).then(applyInfo,fail));
+ await Promise.all(jobs);
+ busy.delete(id);render();
+ if(!sample)toast('Analyse non autorisée');
+ else if(stop){toast('Limite atteinte, réessayez plus tard');return 'stop'}
+ else if(!okAny)toast('Analyse impossible pour le moment');
+ return okAny;
 }
 async function refreshAll(){
  if(runningAll||!sample)return;runningAll=true;render();
@@ -2465,9 +2474,9 @@ $('form').addEventListener('submit',async e=>{
   if(sample&&changed){
    checking=true;$('fSave').innerHTML='<span class="spin"></span>Vérification…';
    try{
-    const r=await sample.json(`Vérifie la cohérence de cette bouteille qu'on ajoute à sa cave, sans être pointilleux sur les détails mineurs. Les accents ou majuscules manquants ne sont pas des erreurs, mais propose quand même l'orthographe exacte dans la correction : ${JSON.stringify({vin:v.nom,domaine:v.domaine,appellation:v.appellation,region:v.region,couleur:v.couleur,millesime:v.nm?'non millésimé':v.millesime,format:v.format,prix_achat_euros:v.cadeau?'non achetée (pas de prix)':v.prix})}.
+    const r=await Promise.race([new Promise((_,ko)=>setTimeout(()=>ko(new Error('lent')),4000)),sample.json(`Vérifie la cohérence de cette bouteille qu'on ajoute à sa cave, sans être pointilleux sur les détails mineurs. Les accents ou majuscules manquants ne sont pas des erreurs, mais propose quand même l'orthographe exacte dans la correction : ${JSON.stringify({vin:v.nom,domaine:v.domaine,appellation:v.appellation,region:v.region,couleur:v.couleur,millesime:v.nm?'non millésimé':v.millesime,format:v.format,prix_achat_euros:v.cadeau?'non achetée (pas de prix)':v.prix})}.
 Signale seulement les vrais problèmes : vin qui n'existe pas ou nom mal orthographié, domaine qui ne produit pas ce vin, appellation ou région erronée, couleur impossible pour ce vin, millésime impossible pour CE domaine ou CETTE cuvée (antérieur à la création du domaine ou à la première production de la cuvée, année où ce vin n'a pas été produit ou pas déclaré, comme Yquem 1974 ou 1992, une cuvée de prestige de champagne non déclarée cette année-là, ou pas encore commercialisé ; un millésime ancien d'un domaine historique, comme un Yquem 1890, est valable), prix d'achat très éloigné du prix habituel (donne la fourchette habituelle).
-Réponds uniquement en JSON : {"ok": true|false, "problemes": ["phrase courte en français", ...], "champs": [les champs en cause parmi "nom","appellation","region","couleur","millesime","prix"], "correction": {"nom":"...","domaine":"...","appellation":"...","region":"...","couleur":"...","millesime": nombre ou null} ou null}`,{modelTier:'quick'});
+Réponds uniquement en JSON : {"ok": true|false, "problemes": ["phrase courte en français", ...], "champs": [les champs en cause parmi "nom","appellation","region","couleur","millesime","prix"], "correction": {"nom":"...","domaine":"...","appellation":"...","region":"...","couleur":"...","millesime": nombre ou null} ou null}`,{modelTier:'quick'})]);
     const pb=(Array.isArray(r?.problemes)?r.problemes:[]).map(String).slice(0,5).concat(hard);
     if(r&&r.ok===false&&pb.length||hard.length){
      checkFix=r?.correction&&typeof r.correction==='object'?r.correction:null;
@@ -2483,7 +2492,7 @@ Réponds uniquement en JSON : {"ok": true|false, "problemes": ["phrase courte en
  checkedSig=null;$('check').hidden=true;hideSugg();
  let b;
  if(editId){
-  const old=bottles.find(x=>x.id===editId);b={...old,...v,photo:formPhoto,cells:[...(old.cells||[])]};
+  const old=bottles.find(x=>x.id===editId);b={...old,...v,photo:formPhoto,photoCut:formPhoto===old.photo?old.photoCut:false,cells:[...(old.cells||[])]};
   const key=o=>[o.nom,o.domaine,o.millesime,o.format].join('|');
   if(b.cells.length>b.qte)b.cells=b.cells.slice(0,b.qte);
   if(b.cells.length<b.qte){b.cells=b.cells.concat(freeCells(b.qte-b.cells.length))}
@@ -2492,7 +2501,7 @@ Réponds uniquement en JSON : {"ok": true|false, "problemes": ["phrase courte en
  }else{
   b={id:uid(),...v,photo:formPhoto,cotes:[],bues:0,cree:today(),cells:freeCells(v.qte||1,preferCell)};if(!b.qte)b.qte=1;
   save(b);$('ovForm').classList.remove('open');$('form').reset();openId=b.id;renderSheet();
-  if(sample)analyse(b.id,true).then(()=>ensurePhoto(b.id));else ensurePhoto(b.id);
+  if(sample)analyse(b.id,true);ensurePhoto(b.id,false,true);
  }
 });
 
@@ -2639,16 +2648,66 @@ $('filtBtn').addEventListener('click',()=>{$('tools').classList.toggle('open');s
 for(const id of ['q','regf','sort'])$(id).addEventListener('input',syncFilt);
 
 /* ---------- photos des bouteilles ---------- */
-async function ensurePhoto(id,force){
+/* Détourage : retire un fond uni (blanc, gris, couleur) et vérifie que l'objet a une forme de bouteille. */
+function loadImg(url){return new Promise((ok,ko)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>ok(im);im.onerror=()=>ko(new Error('image'));im.src=url;setTimeout(()=>ko(new Error('délai')),15000)})}
+async function cutout(url){
+ const im=await loadImg(url);
+ const k=Math.min(1,700/Math.max(im.naturalWidth,im.naturalHeight));
+ const W=Math.max(1,Math.round(im.naturalWidth*k)),H=Math.max(1,Math.round(im.naturalHeight*k));
+ if(W<60||H<120)return null;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});
+ cx.drawImage(im,0,0,W,H);
+ let px;try{px=cx.getImageData(0,0,W,H)}catch(e){return null}
+ const d=px.data,N=W*H;
+ // Couleur du fond = médiane des pixels du bord ; le bord doit être uni à 80 %.
+ const border=[];for(let x=0;x<W;x++){border.push(x,(H-1)*W+x)}for(let y=0;y<H;y++){border.push(y*W,y*W+W-1)}
+ const med=c=>{const v=border.map(i=>d[i*4+c]).sort((a,b)=>a-b);return v[v.length>>1]};
+ const bg=[med(0),med(1),med(2)];
+ const dist=i=>{const o=i*4;if(d[o+3]<20)return 0;return Math.abs(d[o]-bg[0])+Math.abs(d[o+1]-bg[1])+Math.abs(d[o+2]-bg[2])};
+ const T=54;
+ if(border.filter(i=>dist(i)<T).length/border.length<0.8)return null;
+ // Remplissage depuis les bords : tout ce qui touche le bord et ressemble au fond devient transparent.
+ const mask=new Uint8Array(N),stack=[];
+ for(const i of border)if(!mask[i]&&dist(i)<T){mask[i]=1;stack.push(i)}
+ while(stack.length){const i=stack.pop(),x=i%W,y=(i/W)|0;
+  for(const j of [x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!mask[j]&&dist(j)<T){mask[j]=1;stack.push(j)}}
+ // Boîte de l'objet (lignes et colonnes avec assez de pixels non transparents).
+ let x0=W,x1=-1,y0=H,y1=-1,obj=0;const colN=new Uint32Array(W),rowN=new Uint32Array(H);
+ for(let i=0;i<N;i++)if(!mask[i]){obj++;colN[i%W]++;rowN[(i/W)|0]++}
+ const minC=Math.max(2,H*0.02),minR=Math.max(2,W*0.01);
+ for(let x=0;x<W;x++)if(colN[x]>=minC){x0=Math.min(x0,x);x1=x}
+ for(let y=0;y<H;y++)if(rowN[y]>=minR){y0=Math.min(y0,y);y1=y}
+ if(x1<0||y1<0)return null;
+ const bw=x1-x0+1,bh=y1-y0+1,frac=obj/N;
+ // Contrôles : une bouteille est haute et étroite, occupe bien la hauteur, et le fond a vraiment été retiré.
+ if(bh/bw<2.0||bh/bw>7.5)return null;
+ if(bh<H*0.45)return null;
+ if(frac<0.04||frac>0.7)return null;
+ if(obj/(bw*bh)<0.35)return null;
+ // Bords adoucis : alpha progressif près du fond.
+ for(let i=0;i<N;i++){const o=i*4;if(mask[i]){d[o+3]=0;continue}
+  const x=i%W,y=(i/W)|0;const near=(x>0&&mask[i-1])||(x<W-1&&mask[i+1])||(y>0&&mask[i-W])||(y<H-1&&mask[i+W]);
+  if(near){const t=Math.min(1,dist(i)/(T*1.6));d[o+3]=Math.round(d[o+3]*Math.max(.35,t))}}
+ cx.putImageData(px,0,0);
+ const pad=Math.round(bh*0.02),sx=Math.max(0,x0-pad),sy=Math.max(0,y0-pad),sw=Math.min(W-sx,bw+2*pad),sh=Math.min(H-sy,bh+2*pad);
+ const outH=Math.min(360,sh),outW=Math.max(1,Math.round(sw*outH/sh));
+ const o=document.createElement('canvas');o.width=outW;o.height=outH;o.getContext('2d').drawImage(cv,sx,sy,sw,sh,0,0,outW,outH);
+ return o.toDataURL('image/png');
+}
+async function ensurePhoto(id,force,tell){
  if(!window.findPhoto)return;const b0=bottles.find(x=>x.id===id);if(!b0)return;
- if(!force&&(b0.photoUrl||b0.photo||b0.photoTried))return;
- try{const url=await window.findPhoto({nom:b0.nom,domaine:b0.domaine,appellation:b0.appellation,millesime:b0.millesime,force:!!force});
+ if(!force&&(b0.photo||b0.cutTried))return;
+ try{
+  const cands=await window.findPhoto({nom:b0.nom,domaine:b0.domaine,appellation:b0.appellation,millesime:b0.millesime,force:!!force});
+  let cut=null,src=null;
+  for(const u of cands||[]){if(force&&u===b0.photoUrl)continue;try{cut=await cutout(u)}catch(e){cut=null}if(cut){src=u;break}}
   const b=bottles.find(x=>x.id===id);if(!b)return;
-  if(url)save({...b,photoUrl:url,photo:force?null:b.photo,photoTried:true});else{save({...b,photoTried:true});if(force)toast('Aucune autre photo trouvée')}
+  if(cut)save({...b,photo:cut,photoCut:true,photoUrl:src,photoTried:true,cutTried:true});
+  else{save({...b,photoTried:true,cutTried:true});if(force||tell)toast(force?'Aucune autre photo exploitable trouvée':'Pas de photo de bouteille exploitable : la bouteille dessinée reste affichée')}
  }catch(e){if(force)toast('Recherche de photo impossible pour le moment')}
 }
 let photoQueueRun=false;
-async function photoQueue(){if(photoQueueRun)return;photoQueueRun=true;for(const b of active().filter(b=>!b.photo&&!b.photoUrl&&!b.photoTried).slice(0,8)){await ensurePhoto(b.id)}photoQueueRun=false}
+async function photoQueue(){if(photoQueueRun)return;photoQueueRun=true;for(const b of active().filter(b=>!b.photo&&!b.cutTried).slice(0,8)){await ensurePhoto(b.id)}photoQueueRun=false}
 setTimeout(photoQueue,5000);
 /* ---------- export ---------- */
 function exportCave(){const blob=new Blob([JSON.stringify({exporte:new Date().toISOString(),bouteilles:bottles},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='2wine-ma-cave-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
