@@ -18,7 +18,7 @@
   const sessionP = new Promise(r => (resolveSession = r));
   const uid = async () => (await sessionP).user.id;
 
-  /* ---------- écran de connexion ---------- */
+  /* ---------- écran de connexion (e-mail + mot de passe) ---------- */
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function showLogin() {
     if (document.getElementById("login")) return;
@@ -26,35 +26,47 @@
     el.id = "login";
     el.innerHTML = `<form class="box" novalidate>
       <h1><svg viewBox="0 0 40 48" width="30" height="36" aria-hidden="true"><path d="M20 9c0-4 2-7 5-8" stroke="#7b5a3a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M21 8c4-6 13-6 16-2-5 3-11 4-16 2z" fill="#6f9c63"/><g fill="#d4561c"><circle cx="11" cy="15" r="5.5"/><circle cx="21" cy="14" r="5.5"/><circle cx="31" cy="15" r="5.5"/><circle cx="16" cy="24" r="5.5"/><circle cx="26" cy="24" r="5.5"/><circle cx="21" cy="33" r="5.5"/><circle cx="21" cy="42" r="5"/></g></svg>2Wine</h1>
-      <p id="lgMsg">Entrez votre e-mail pour recevoir un code de connexion.</p>
-      <input id="lgEmail" type="email" autocomplete="email" inputmode="email" placeholder="vous@exemple.fr" required>
-      <input id="lgCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu par e-mail" hidden>
-      <button class="btn" id="lgBtn" type="submit">Recevoir le code</button>
+      <p id="lgMsg">Connectez-vous pour retrouver votre cave.</p>
+      <input id="lgEmail" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" required>
+      <input id="lgPass" type="password" autocomplete="current-password" placeholder="Mot de passe (8 caractères minimum)" required>
+      <button class="btn" id="lgBtn" type="submit">Se connecter</button>
+      <button class="nmlink" id="lgSwitch" type="button" style="justify-self:start">Pas encore de compte ? Créer mon compte</button>
       <div class="err" id="lgErr" role="alert"></div>
     </form>`;
     document.body.appendChild(el);
-    const f = el.querySelector("form"), email = el.querySelector("#lgEmail"), code = el.querySelector("#lgCode"),
-      btn = el.querySelector("#lgBtn"), err = el.querySelector("#lgErr"), msg = el.querySelector("#lgMsg");
-    let step = 1;
+    const f = el.querySelector("form"), email = el.querySelector("#lgEmail"), pass = el.querySelector("#lgPass"),
+      btn = el.querySelector("#lgBtn"), sw = el.querySelector("#lgSwitch"), err = el.querySelector("#lgErr"), msg = el.querySelector("#lgMsg");
+    let creating = false;
+    const sync = () => {
+      btn.textContent = creating ? "Créer mon compte" : "Se connecter";
+      sw.textContent = creating ? "J'ai déjà un compte : me connecter" : "Pas encore de compte ? Créer mon compte";
+      msg.textContent = creating ? "Choisissez votre e-mail et un mot de passe." : "Connectez-vous pour retrouver votre cave.";
+      pass.autocomplete = creating ? "new-password" : "current-password";
+      err.textContent = "";
+    };
+    sw.addEventListener("click", () => { creating = !creating; sync(); });
     f.addEventListener("submit", async e => {
       e.preventDefault(); err.textContent = ""; btn.disabled = true;
       try {
-        if (step === 1) {
-          const v = email.value.trim();
-          if (!/^\S+@\S+\.\S+$/.test(v)) throw new Error("Adresse e-mail invalide.");
-          const { error } = await sb.auth.signInWithOtp({ email: v, options: { emailRedirectTo: location.origin + location.pathname } });
+        const v = email.value.trim(), p = pass.value;
+        if (!/^\S+@\S+\.\S+$/.test(v)) throw new Error("Adresse e-mail invalide.");
+        if (p.length < 8) throw new Error("Le mot de passe doit faire au moins 8 caractères.");
+        if (creating) {
+          const { data, error } = await sb.auth.signUp({ email: v, password: p });
           if (error) throw error;
-          step = 2; code.hidden = false; code.focus();
-          msg.innerHTML = `Un e-mail a été envoyé à <b>${esc(v)}</b>. Tapez le code reçu, ou touchez le lien de l'e-mail.`;
-          btn.textContent = "Se connecter";
+          if (!data.session) throw new Error("Compte créé, mais la confirmation par e-mail est encore activée dans Supabase (voir la liste d'actions).");
         } else {
-          const { error } = await sb.auth.verifyOtp({ email: email.value.trim(), token: code.value.trim(), type: "email" });
+          const { error } = await sb.auth.signInWithPassword({ email: v, password: p });
           if (error) throw error;
         }
       } catch (x) {
-        err.textContent = /rate|limit/i.test(x.message || "") ? "Trop de demandes. Réessayez dans quelques minutes." :
-          /signups? not allowed|not allowed/i.test(x.message || "") ? "Cette adresse n'a pas été invitée." :
-          (x.message || "Erreur. Réessayez.");
+        const m = x.message || "";
+        err.textContent = /invalid login|invalid credentials/i.test(m) ? "E-mail ou mot de passe incorrect." :
+          /already registered|already exists/i.test(m) ? "Ce compte existe déjà : connectez-vous." :
+          /signups? not allowed|not allowed/i.test(m) ? "Les inscriptions sont fermées : demandez à l'administrateur de créer votre compte." :
+          /rate|limit/i.test(m) ? "Trop d'essais. Réessayez dans quelques minutes." :
+          /email not confirmed/i.test(m) ? "Compte non confirmé : désactivez « Confirm email » dans Supabase." :
+          (m || "Erreur. Réessayez.");
       }
       btn.disabled = false;
     });
